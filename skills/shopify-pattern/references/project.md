@@ -1,6 +1,6 @@
 # The project folder
 
-The skill describes the admin and knows no app. Everything about this app is in `.agents/shopify-pattern/` at the repo root, committed with the code. The skill reads it at the start of every pass and writes back to it.
+App facts live in `.agents/shopify-pattern/` at the repo root, committed with the code. Read them at the start of every pass. Only persist updates for authorized builds or measurement updates. During a read-only comparison or score, keep new mappings in memory and report proposed changes.
 
 | File                    | Holds                                                                                                                                                                    |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -15,7 +15,7 @@ The skill describes the admin and knows no app. Everything about this app is in 
 
 The skill asks nothing of the app before the first pass: no dependency, no change to its code, no configuration file. Looking up an entry and reading a sheet need only the skill.
 
-A file is created the first time a pass learns something worth keeping:
+Create a file when an authorized pass learns something worth keeping.
 
 | File                   | Appears when                                                                                                                                                                                                                                                                                                                                 |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -44,7 +44,7 @@ What a pass needs from the session, only at the step that uses it:
 
 ## Build ladder
 
-1. <the component `components.md` names> 2. <the kit's component> 3. <where a new shared component goes> 4. <custom CSS, where>
+1. <public Polaris component or project wrapper> 2. <smallest replaceable component for a documented gap>
 
 ## Owner rules
 

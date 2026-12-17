@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-09-05",
+  "reviewedAt": "2026-12-17",
   "programs": {
     "app-store": {
       "url": "https://shopify.dev/docs/apps/launch/shopify-app-store/app-store-requirements",
@@ -42,8 +42,8 @@
     {
       "id": "app-store",
       "url": "https://shopify.dev/docs/apps/launch/shopify-app-store/app-store-requirements",
-      "reviewedAt": "2026-09-05",
-      "sha256": "52dc6cb5f377a919077c58c6032a55fd2c86d14e898603efae8228d8230052d2",
+      "reviewedAt": "2026-12-17",
+      "sha256": "07b5dfc6aa57d9df8a453c31c8bd304cac26b95d72f784143e97702faf1399de",
       "requirementIds": [
         "1.1.1",
         "1.1.2",
@@ -83,6 +83,7 @@
         "2.3.3",
         "2.3.4",
         "3.1.1",
+        "3.1.2",
         "3.2.1",
         "3.2.2",
         "3.2.3",
@@ -224,8 +225,8 @@
     {
       "id": "bfs",
       "url": "https://shopify.dev/docs/apps/launch/built-for-shopify/requirements",
-      "reviewedAt": "2026-09-05",
-      "sha256": "25fc0494f40b41eb4af970a04894a72b7ce1668f4a60f6e189e9338b73ffbca2",
+      "reviewedAt": "2026-12-17",
+      "sha256": "72a477c602b7a20242cd069998eec0c9dc5b767cc30432d4fcb8ec7b8db3fb93",
       "requirementIds": [
         "1.1.1",
         "1.1.2",
@@ -309,575 +310,561 @@
     {
       "id": "component-button",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/actions/button",
-      "reviewedAt": "2026-09-05",
-      "sha256": "e70cce68cbd10a299d439f1371ec765a7ce626367993271b1a0a93e4335d240b",
+      "reviewedAt": "2026-12-17",
+      "sha256": "1cbe76145bf0071b0a99105455c190b0d7467339b15b57693fbe6109cf275b01",
       "requirementIds": []
     },
     {
       "id": "component-button-group",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/actions/button-group",
-      "reviewedAt": "2026-09-05",
-      "sha256": "a3f16963cec6a5569c6c9726c5b6f875ece7e7bd48d164a8049419f73dcfc603",
+      "reviewedAt": "2026-12-17",
+      "sha256": "e6e6344d1a8636c4297f12e887d4c603ffb470a59c01628b1cb0b5a4899d7bf9",
       "requirementIds": []
     },
     {
       "id": "component-clickable",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/actions/clickable",
-      "reviewedAt": "2026-09-05",
-      "sha256": "c831ea99d7e6ffc0e241772acac792216319eb39f234f73c7124e3d65f9a1f41",
+      "reviewedAt": "2026-12-17",
+      "sha256": "179cc0d0234584af4b21fff64f2f4a3a77604382904cd604cafe69f132a1729b",
       "requirementIds": []
     },
     {
       "id": "component-clickable-chip",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/actions/clickable-chip",
-      "reviewedAt": "2026-09-05",
-      "sha256": "14339e567ff2d0d880fcb8632952fd74655498a14e2fae077ec1807060bd0415",
+      "reviewedAt": "2026-12-17",
+      "sha256": "13e42a8788c605eb7e5b83db7facdd210053cbb424149e58d5b9f772b7caad09",
       "requirementIds": []
     },
     {
       "id": "component-link",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/actions/link",
-      "reviewedAt": "2026-09-05",
-      "sha256": "ed35238c6059d5f15e8ed9973f62bfac508804cd3e4232a1cf13b735e339070b",
+      "reviewedAt": "2026-12-17",
+      "sha256": "53d4e480068f68462e7ae234f48cede0e6faeb49fbd4ed08e88a034f14ea751d",
       "requirementIds": []
     },
     {
       "id": "component-menu",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/actions/menu",
-      "reviewedAt": "2026-09-05",
-      "sha256": "f02c27b1980d80d5054d6519ec153d18bc98a9afb9b5841fffbdd55aa6e6bf5b",
+      "reviewedAt": "2026-12-17",
+      "sha256": "de1d820f328e7ba4c14eef016e85655de847cb5037e6f56de713c49871fd0a0d",
       "requirementIds": []
     },
     {
       "id": "component-badge",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/feedback-and-status-indicators/badge",
-      "reviewedAt": "2026-09-05",
-      "sha256": "b28ea7d73ba3de8613e0bd759f4830ccadcdccb267777cfb72f425b17738900e",
+      "reviewedAt": "2026-12-17",
+      "sha256": "43029998c2f3611fd2c21d66596aea2384098fc802dc70b0b43e51d6203c6b6f",
       "requirementIds": []
     },
     {
       "id": "component-banner",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/feedback-and-status-indicators/banner",
-      "reviewedAt": "2026-09-05",
-      "sha256": "9d45b9611c6febe4eb28999110f429e9984a341b99b16f7714597d55e12ed26f",
+      "reviewedAt": "2026-12-17",
+      "sha256": "34ca377d977d74267de69d2288c598981bded2371ef7b34912fcfb580d45436f",
       "requirementIds": []
     },
     {
       "id": "component-spinner",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/feedback-and-status-indicators/spinner",
-      "reviewedAt": "2026-09-05",
-      "sha256": "278301c0b16cbf9232f0076af79a91d853d0559e68970f1fa8c05c9b85a7fe0e",
+      "reviewedAt": "2026-12-17",
+      "sha256": "eed34da1fcc50bc219b6690ed70b57de2ce215a8a592cbdc60fa038d7512acc9",
       "requirementIds": []
     },
     {
       "id": "component-checkbox",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/checkbox",
-      "reviewedAt": "2026-09-05",
-      "sha256": "c759e618c0edaccf946b8cfa25f68b8dd178375a4cc86f37e9a9f86d20357ad4",
+      "reviewedAt": "2026-12-17",
+      "sha256": "610cfbb2ff6a3ba181b4aabbe919f93957fd89432326a3c80f28ec63de440916",
       "requirementIds": []
     },
     {
       "id": "component-choice-list",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/choice-list",
-      "reviewedAt": "2026-09-05",
-      "sha256": "e0f234a815a51cb713095d8d99e839f76156e8ce39e052483612f10b1cd6ed36",
+      "reviewedAt": "2026-12-17",
+      "sha256": "4f643fc5e04eebe59ddb79778f2462e979a47c10d68563a1978296057d286398",
       "requirementIds": []
     },
     {
       "id": "component-color-field",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/color-field",
-      "reviewedAt": "2026-09-05",
-      "sha256": "667cbf7c4e333b25affc554b257ca0a669518900f1d51220bea592854f0aff1c",
+      "reviewedAt": "2026-12-17",
+      "sha256": "2df3691e3048fc17c213e6f1d6fd903e21177c37da6d0043c945fe73eb9dabab",
       "requirementIds": []
     },
     {
       "id": "component-color-picker",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/color-picker",
-      "reviewedAt": "2026-09-05",
-      "sha256": "f6e6e5b58044030a42c22130fcab6173e95d5d37b9d81e4a558b5e8b06257a8b",
+      "reviewedAt": "2026-12-17",
+      "sha256": "2d91494b247e6ec145c5a6ea324431367f8fb950e86cbe0fb1a8de2e89737f6a",
       "requirementIds": []
     },
     {
       "id": "component-date-field",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/date-field",
-      "reviewedAt": "2026-09-05",
-      "sha256": "6b156246219248ea58cd01702455bf87cf17150dd68575521d0bfb55457809ea",
+      "reviewedAt": "2026-12-17",
+      "sha256": "53a22d5a712a6f5c557b333fc22c124a9098c32ede8163945559b20c6bbcda6c",
       "requirementIds": []
     },
     {
       "id": "component-date-picker",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/date-picker",
-      "reviewedAt": "2026-09-05",
-      "sha256": "86ccbb9a3a28d33e7c2dddd67a36376ca6c2eca724a0d223896b9e5259390156",
+      "reviewedAt": "2026-12-17",
+      "sha256": "b55e26c75cc57ede6d1e99f7676108f88be7a759620c29558489b9fdccb645ed",
       "requirementIds": []
     },
     {
       "id": "component-drop-zone",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/drop-zone",
-      "reviewedAt": "2026-09-05",
-      "sha256": "b5be174cc76baa32d4f66d9fb43ca181bb42ea5d8679a1553c0ce88c6b7c515b",
+      "reviewedAt": "2026-12-17",
+      "sha256": "6c8fa2c548056b4f8fc09783fc0f9ac02a1cfca27cd51c74d217e2c4a5cf7667",
       "requirementIds": []
     },
     {
       "id": "component-email-field",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/email-field",
-      "reviewedAt": "2026-09-05",
-      "sha256": "5d0e1bf83af7492e29d12f9789023cf293f08c0f9dbbfa76cfa2b0b36d638a77",
+      "reviewedAt": "2026-12-17",
+      "sha256": "5c7683bace105e53c6f94e17dabf0e2ddc112f580c591c5650bd6c202123ea9e",
       "requirementIds": []
     },
     {
       "id": "component-money-field",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/money-field",
-      "reviewedAt": "2026-09-05",
-      "sha256": "c4f6e11508ded8aa703ecc6c79be24a02488f441b1d0d02ad638afa660fbd097",
+      "reviewedAt": "2026-12-17",
+      "sha256": "070340078cc185c317217843505ce70a536f8bdd772910641e0b82c39d29b07f",
       "requirementIds": []
     },
     {
       "id": "component-number-field",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/number-field",
-      "reviewedAt": "2026-09-05",
-      "sha256": "e3868e1a589e9cb3fdcc35d2f98f26cb7da77758ab6b4931739e9892671f4d8a",
+      "reviewedAt": "2026-12-17",
+      "sha256": "2941af42bdad4365c8e6c29dec63430e91b4aa4c6f4e05654a6a99b56d9b3d6f",
       "requirementIds": []
     },
     {
       "id": "component-password-field",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/password-field",
-      "reviewedAt": "2026-09-05",
-      "sha256": "d8518277dfe79e98312b0badc13bfa8fbf39c4c80682ba64ca613628004cdf24",
+      "reviewedAt": "2026-12-17",
+      "sha256": "6c25fbeba2053642cf2fc6cfc178cd18b9363080d0e23acc7d5ce4e2a2d0ea64",
       "requirementIds": []
     },
     {
       "id": "component-search-field",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/search-field",
-      "reviewedAt": "2026-09-05",
-      "sha256": "b31ac6c4baa2e3fba3523949a1967edf6ab3ed76ba63a1b290898cb7a6d5be33",
+      "reviewedAt": "2026-12-17",
+      "sha256": "0d429302f3db80ecf804cf5a689d08441a1e8d8e69d5edf6e435c1f2bda822c5",
       "requirementIds": []
     },
     {
       "id": "component-select",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/select",
-      "reviewedAt": "2026-09-05",
-      "sha256": "c64489a1a712ba169f98290c57abca3efa18ed66ef7171aa25da5afe1061a8a6",
+      "reviewedAt": "2026-12-17",
+      "sha256": "0c643263b7476be8296f21451d336770524e1582a6686a8f8ad63c67b82c26f8",
       "requirementIds": []
     },
     {
       "id": "component-switch",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/switch",
-      "reviewedAt": "2026-09-05",
-      "sha256": "0f19fe77b7e9c07f097609d768af269e13706689506e1acff4734087e53c830f",
+      "reviewedAt": "2026-12-17",
+      "sha256": "3ada660b6d2e635a2b53c93ae93c0da656c76dd6be6608c50ea524787bee9a68",
       "requirementIds": []
     },
     {
       "id": "component-text-area",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/text-area",
-      "reviewedAt": "2026-09-05",
-      "sha256": "59cfa7153c54123aa06f343f4fb6c42fa2d8994f588a1482730eb0702ce9d809",
+      "reviewedAt": "2026-12-17",
+      "sha256": "8fcf77d4213db1a8dbb2cf7a73898085cd2cd6b1bad3d26a974fa5b3e1a93b77",
       "requirementIds": []
     },
     {
       "id": "component-text-field",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/text-field",
-      "reviewedAt": "2026-09-05",
-      "sha256": "736b112b3dbb36d77239d8a2cc5e268884351621263b7d8161c43e09cced2e80",
+      "reviewedAt": "2026-12-17",
+      "sha256": "e0b00bfb5cb34eaca3f91ba3f0abce3008c8a54aeface89d55401fa119cef569",
       "requirementIds": []
     },
     {
       "id": "component-url-field",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/forms/url-field",
-      "reviewedAt": "2026-09-05",
-      "sha256": "4d327cd12ba2431b316be6ff0f7c37d0a18ffbe577cbc72595345cbe2ad5a2c6",
+      "reviewedAt": "2026-12-17",
+      "sha256": "5ac7c77dc87c4fbfe9bf4871b25436b73628a3b94943a4746c6e3bcf58948b5d",
       "requirementIds": []
     },
     {
       "id": "component-box",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/box",
-      "reviewedAt": "2026-09-05",
-      "sha256": "593d3fc64180c100d11c0d59a6abdd1cafe5057fa51ec3386b258ff83ebf3601",
+      "reviewedAt": "2026-12-17",
+      "sha256": "8f732cf774d77be61d6cef1ffaf75d58b209972d1fb04662aa9c4192551a07b5",
       "requirementIds": []
     },
     {
       "id": "component-divider",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/divider",
-      "reviewedAt": "2026-09-05",
-      "sha256": "75eee59c73fa8fdd16b9d8fa46f2e18f2e05c8ad624f152fb6d5c3feee4744d8",
+      "reviewedAt": "2026-12-17",
+      "sha256": "118c5e822b8b055c344d455790160ea9ba6574249f69101a173a5e9c9181fbea",
       "requirementIds": []
     },
     {
       "id": "component-grid",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/grid",
-      "reviewedAt": "2026-09-05",
-      "sha256": "dbabd67211eebf5eb9c22527593ca4e363d6909959282c0a9e84894fa652abad",
+      "reviewedAt": "2026-12-17",
+      "sha256": "0112a8bd5408a0ae33ed75842a979ed7400ffe6c182dd00a0512ed68cd93ab3e",
       "requirementIds": []
     },
     {
       "id": "component-ordered-list",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/ordered-list",
-      "reviewedAt": "2026-09-05",
-      "sha256": "0fbdf845b85232e2be488787688af5f3d85bfafaf00f627e141ca36f11fb6f22",
+      "reviewedAt": "2026-12-17",
+      "sha256": "671d0b7b552fa771b23e31043838b39d0b5e603f61f48d8ee63558500e7f838b",
       "requirementIds": []
     },
     {
       "id": "component-page",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/page",
-      "reviewedAt": "2026-09-05",
-      "sha256": "17680b56418fe8e25df1fcca710bfef71e87d06328993028ef09c66c24cce4a4",
+      "reviewedAt": "2026-12-17",
+      "sha256": "b43bdb384b849daf32bb914c22a8a1f5068cf7293f0817df5639ace800c8b80c",
       "requirementIds": []
     },
     {
       "id": "component-query-container",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/query-container",
-      "reviewedAt": "2026-09-05",
-      "sha256": "f0d2a9f3a8f79ce810a21d9bd5565f9534337f195be2b4bb3df0ff014e2269fb",
+      "reviewedAt": "2026-12-17",
+      "sha256": "b6b80cf3b1f1c8e06a15ba2e287c46fb4af971fbd65fb9c6d85a6ee4e73ee3ff",
       "requirementIds": []
     },
     {
       "id": "component-section",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/section",
-      "reviewedAt": "2026-09-05",
-      "sha256": "8634a0bc180d67bd3d83b3f52dfff108127e41531b6034f0faf2d01881b89690",
+      "reviewedAt": "2026-12-17",
+      "sha256": "073dc3b5512c9cd9ea2b9bd6fbe3a67c9279e286298733fa48aec6a535162744",
       "requirementIds": []
     },
     {
       "id": "component-stack",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/stack",
-      "reviewedAt": "2026-09-05",
-      "sha256": "7ac145ae61004a5f9773e0e751dabd9438066ce8740343abe1d72d3411c7d994",
+      "reviewedAt": "2026-12-17",
+      "sha256": "e7571e8bc146de8d74080ea886ac35a04f42297362850878fb6171b03576f7fe",
       "requirementIds": []
     },
     {
       "id": "component-table",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/table",
-      "reviewedAt": "2026-09-05",
-      "sha256": "90a3ce3c10d9533fa69208756e518036ec8f707001c5878ad3319c601f32758c",
+      "reviewedAt": "2026-12-17",
+      "sha256": "228496d2ad3a6b65887268a0daa1e76407091b59a17e3e11bbc83c5578e4e510",
       "requirementIds": []
     },
     {
       "id": "component-unordered-list",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/unordered-list",
-      "reviewedAt": "2026-09-05",
-      "sha256": "59825580f7cdd73b0c0322bfbb45e2f77c01929b82627e884c28a5b522fea29b",
+      "reviewedAt": "2026-12-17",
+      "sha256": "b503141b709040332a90054bc3090ae819e089d2d620637df91293a895c3db8a",
       "requirementIds": []
     },
     {
       "id": "component-avatar",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/media-and-visuals/avatar",
-      "reviewedAt": "2026-09-05",
-      "sha256": "0a0a940323219a7df4dafe2a5508e9d1b8a632f5e9adc8c0be478c64a058b37d",
+      "reviewedAt": "2026-12-17",
+      "sha256": "a1035155ea1f791d75d68eb2b528a259f7a0443bf9790056c8ac7bebc036b67c",
       "requirementIds": []
     },
     {
       "id": "component-icon",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/media-and-visuals/icon",
-      "reviewedAt": "2026-09-05",
-      "sha256": "4439c56cac3b7748b46ed7b9dcf8a48e399b8c94d58b22e7a700b378878318e6",
+      "reviewedAt": "2026-12-17",
+      "sha256": "25cb422cbaf9fba9fff58ab73432f4f4a5c29cb5ed46d9daefcdae50112fd3a3",
       "requirementIds": []
     },
     {
       "id": "component-image",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/media-and-visuals/image",
-      "reviewedAt": "2026-09-05",
-      "sha256": "460b1927670538187b5d86584bf00e6f472d7f37472e9dff9e53128d8dd3025c",
+      "reviewedAt": "2026-12-17",
+      "sha256": "b1025e3279443178f101320e9b4b036644ed58ef191a019ea81b39b3e6a633b0",
       "requirementIds": []
     },
     {
       "id": "component-thumbnail",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/media-and-visuals/thumbnail",
-      "reviewedAt": "2026-09-05",
-      "sha256": "b64b970c569aef1613b4973dfe1f0268c6c43b75e877203526565114eafe8aa8",
+      "reviewedAt": "2026-12-17",
+      "sha256": "b53f0a04676ed223563a4d35545afc6af5fc61c0ca22b6b3a001813befeece71",
       "requirementIds": []
     },
     {
       "id": "component-modal",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/overlays/modal",
-      "reviewedAt": "2026-09-05",
-      "sha256": "1773cb0b59d93ac3332760e3d946049c9f825dd0531cfe1dbc820f30110e28e0",
+      "reviewedAt": "2026-12-17",
+      "sha256": "f813e50254e731f24083d48a7f5538b1a4d2a65e1bb9e2361139d6f2229e4293",
       "requirementIds": []
     },
     {
       "id": "component-popover",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/overlays/popover",
-      "reviewedAt": "2026-09-05",
-      "sha256": "9e89f249a26ec850cc944f4e95c4abae1fb6b42f07bf689b99e5a0cef2dbfecb",
+      "reviewedAt": "2026-12-17",
+      "sha256": "440c774e5e8cf8e06bb4ff5aa4dd757c5133ae4f07d0b36ae128910699afc8ff",
       "requirementIds": []
     },
     {
       "id": "component-chip",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/typography-and-content/chip",
-      "reviewedAt": "2026-09-05",
-      "sha256": "4756a0d4d04073976a410ac0030b42900f92cc503c9cfa821cfa16847977bd02",
+      "reviewedAt": "2026-12-17",
+      "sha256": "c939d3e0b2c6d59f639e0c775d518ce647e2e088070a9d35a8fafb78e70aa778",
       "requirementIds": []
     },
     {
       "id": "component-heading",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/typography-and-content/heading",
-      "reviewedAt": "2026-09-05",
-      "sha256": "718af537a0c8a763a8ead0a633b810d73afd218c676e4000ccc91a32859955b4",
+      "reviewedAt": "2026-12-17",
+      "sha256": "0446f4426a3303439d82ca67293be65c8dc4dc6ff69b38694c8338db9fa5e4cd",
       "requirementIds": []
     },
     {
       "id": "component-paragraph",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/typography-and-content/paragraph",
-      "reviewedAt": "2026-09-05",
-      "sha256": "af797bd372583734694a17a37d9a8bcb98377ada0e0c599c9642b2a83595a115",
+      "reviewedAt": "2026-12-17",
+      "sha256": "13123be8a22c066629989a6c0fc5ae45f63f4296c0349236f8734dc898d6a790",
       "requirementIds": []
     },
     {
       "id": "component-text",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/typography-and-content/text",
-      "reviewedAt": "2026-09-05",
-      "sha256": "71260f12ba5441d3a02f0ee60641fc68d7d095a254fc8e6758a298acc9a15145",
+      "reviewedAt": "2026-12-17",
+      "sha256": "201892db2e748a3f69c741106c0546e214cb7bdfa48385a16d955c17a254921d",
       "requirementIds": []
     },
     {
       "id": "component-tooltip",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/typography-and-content/tooltip",
-      "reviewedAt": "2026-09-05",
-      "sha256": "48331dfa56a141830de670d9db53d13992e02209e2775eb57ea7db5994ab804e",
+      "reviewedAt": "2026-12-17",
+      "sha256": "4ad2901f136f7a3356f102bc38ebdced8f9ebb96c996ba6c5a4a679a7717b2c8",
       "requirementIds": []
     },
     {
       "id": "component-empty-state",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/feedback-and-status-indicators/empty-state",
-      "reviewedAt": "2026-09-24",
-      "sha256": "6f5ba21d297d97fe677860e89f3b15957da2c0cd7de3cbd3df4c903539efa769",
+      "reviewedAt": "2026-12-17",
+      "sha256": "5efc945d34aa2a720dd26662aee3b90383456a92fedb4456b2078b9fe6e9f02a",
       "requirementIds": []
     },
     {
       "id": "component-progress",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/feedback-and-status-indicators/progress",
-      "reviewedAt": "2026-09-24",
-      "sha256": "b2282336959f78ed5d183205d6673edf871f2abd431648b4769afa389a87f106",
+      "reviewedAt": "2026-12-17",
+      "sha256": "bf6e3ed2c50cf76db9ed4537cde2d89b89eb5db9bc9a2011f877b92bafdb943d",
       "requirementIds": []
     },
     {
       "id": "component-number",
       "url": "https://shopify.dev/docs/api/app-home/latest/web-components/typography-and-content/number",
-      "reviewedAt": "2026-09-24",
-      "sha256": "2690f04facfb40a16cc285c33c022335e3b0d49b3689ce5bdcf9771cebd1c976",
+      "reviewedAt": "2026-12-17",
+      "sha256": "3fc9e7b1ec8857122872798abe68050d52258669144043f4b5afb1bc7404e07d",
       "requirementIds": []
     },
     {
       "id": "app-configuration",
       "url": "https://shopify.dev/docs/apps/build/cli-for-apps/app-configuration",
-      "reviewedAt": "2026-09-05",
-      "sha256": "d578b6299b7087be810f0baff9dfb5c769c14201bec16eedf214c3c03b7a1887",
+      "reviewedAt": "2026-12-17",
+      "sha256": "69fdb70961eb6a5a366f0df24289d7f69ae5becf01f03ae6b5e27ffecd7a3fe0",
       "requirementIds": []
     },
     {
       "id": "api-versioning",
       "url": "https://shopify.dev/docs/api/usage/versioning",
-      "reviewedAt": "2026-09-05",
-      "sha256": "24fc1fd15bd310b0553b8a5f3fe10b02196f2ba40ee7da0434a76a6271de53c7",
+      "reviewedAt": "2026-12-17",
+      "sha256": "609545b01af53514e306856361786a89fb6a68daa145e9643021cdbc206e1642",
       "requirementIds": []
     },
     {
       "id": "privacy-webhooks",
       "url": "https://shopify.dev/docs/apps/build/compliance/privacy-law-compliance",
-      "reviewedAt": "2026-09-05",
-      "sha256": "ea9dee13304ca6cef50f83e94bac56afde96022db9ae7a7109fe1fcfe25624ee",
+      "reviewedAt": "2026-12-17",
+      "sha256": "c602b10d88ba7516db642898dff2113308156ec688e3a9e45a94a961d9aaab48",
       "requirementIds": []
     },
     {
       "id": "webhook-subscriptions",
       "url": "https://shopify.dev/docs/apps/build/webhooks/subscribe",
-      "reviewedAt": "2026-09-05",
-      "sha256": "77a3540039531b140d76b721d55f615de0c144e5b14c17f5de74e149bc92b934",
+      "reviewedAt": "2026-12-17",
+      "sha256": "4aa000162793b48d6eb2519c438bee2e13ffc6b177ba439ccb6eeb31d04fd481",
       "requirementIds": []
     },
     {
       "id": "checkout-performance",
       "url": "https://shopify.dev/docs/apps/build/checkout/extension-performance",
-      "reviewedAt": "2026-09-05",
-      "sha256": "8b6680daf3171d928afe940bfdca6863b13e9583170fe4f0be88c11517567875",
+      "reviewedAt": "2026-12-17",
+      "sha256": "f528e9e32a37059b718e374f0073b8be992ce38e35ab9404c537fa54e3ef009b",
       "requirementIds": []
     },
     {
       "id": "function-localization",
       "url": "https://shopify.dev/docs/apps/build/functions/localization-practices-shopify-functions",
-      "reviewedAt": "2026-09-05",
-      "sha256": "4f18c35c18319c1da202f3dc09fbc3eb0753a6de1ced4d7814cab631bd3e49e0",
+      "reviewedAt": "2026-12-17",
+      "sha256": "e166370ec23ea588c4f484bd532bd15c76d56a67fb39f5673f5334d71151ea40",
       "requirementIds": []
     },
     {
       "id": "accessibility",
       "url": "https://shopify.dev/docs/apps/build/accessibility",
-      "reviewedAt": "2026-09-05",
+      "reviewedAt": "2026-12-17",
       "sha256": "8953b8880685824c44683dc892bd5323bc6b82e38143fcd79d87148d71723721",
       "requirementIds": []
     },
     {
       "id": "review-alerts",
       "url": "https://shopify.dev/docs/apps/design/user-experience/alerts",
-      "reviewedAt": "2026-09-05",
-      "sha256": "d35932ac628421255838d72c4ff38b506f16adce3df994a31e24b562ec1031c6",
+      "reviewedAt": "2026-12-17",
+      "sha256": "0bc7cf41397ac10083b58e0960d6b00c334be2b12fd499a76c4d3c26fbad713b",
       "requirementIds": []
     },
     {
       "id": "review-content",
       "url": "https://shopify.dev/docs/apps/design/content",
-      "reviewedAt": "2026-09-05",
-      "sha256": "efd09a76104371b0fb08331cc006d6b449f8c456c2dfbb3aa82c3c1ee5275afc",
+      "reviewedAt": "2026-12-17",
+      "sha256": "707aaf967dd782d070054ce0546e826aff8d9877f55da0be522931cee7e73701",
       "requirementIds": []
     },
     {
       "id": "review-forms",
       "url": "https://shopify.dev/docs/apps/design/user-experience/forms",
-      "reviewedAt": "2026-09-05",
-      "sha256": "e1f6af3ac649f152842577a5fcd7d6ca20c67071d667f5f9afe456803193d576",
-      "requirementIds": []
-    },
-    {
-      "id": "review-onboarding",
-      "url": "https://shopify.dev/docs/apps/design/user-experience/onboarding",
-      "reviewedAt": "2026-09-05",
-      "sha256": "d3f7257e05d9af7a5d35801eaa36338c4e42b48e5326b3acec6c69144ec88f42",
-      "requirementIds": []
-    },
-    {
-      "id": "review-marketing",
-      "url": "https://shopify.dev/docs/apps/design/user-experience/marketing",
-      "reviewedAt": "2026-09-05",
-      "sha256": "84420315cdacc43d45d98f1116499165f266276516f0a8930f7d47e883d6cab4",
+      "reviewedAt": "2026-12-17",
+      "sha256": "f5f3fbf7653ac57505bec3adcfc717f24488168c76d13c14db79c2551f6dce83",
       "requirementIds": []
     },
     {
       "id": "review-app-home-page",
       "url": "https://shopify.dev/docs/apps/design/user-experience/app-home-page",
-      "reviewedAt": "2026-09-05",
-      "sha256": "7f85085b6e881c5f121054f999a70cba10ffdb5ecc13fe1c1373a8ef4ef5bddf",
+      "reviewedAt": "2026-12-17",
+      "sha256": "4cff6e52ea6bc4c487c41c2217c4447d2596467715f02cfa248b767502ee2219",
       "requirementIds": []
     },
     {
       "id": "review-navigation",
       "url": "https://shopify.dev/docs/apps/design/navigation",
-      "reviewedAt": "2026-09-05",
-      "sha256": "c3994f9feda8543a0fb0c4bc7c94de2008b8e87a7c6c83ce15736cbe4b421008",
+      "reviewedAt": "2026-12-17",
+      "sha256": "6a2492cb76803d521fa6ed99e3f1ee06423018741775dc8b9c39e9ede7c6f4f5",
       "requirementIds": []
     },
     {
       "id": "review-id-tokens",
       "url": "https://shopify.dev/docs/apps/build/authentication-authorization/id-tokens",
-      "reviewedAt": "2026-09-05",
-      "sha256": "5b0eb30e51a1e814919bc7f06e94e9eb168b5e1532baf48c4e5a9d41405a11a7",
+      "reviewedAt": "2026-12-17",
+      "sha256": "d2c324b1690ecad5a9fb8880747a1cac82df5db69ecfd08355e8d1d5ac8846a9",
       "requirementIds": []
     },
     {
       "id": "review-save-bar-api",
       "url": "https://shopify.dev/docs/api/app-home/latest/apis/user-interface-and-interactions/save-bar-api",
-      "reviewedAt": "2026-09-05",
-      "sha256": "2130307e44e2a3e07855f86ba920cd133a1e6484c0af0eb43469a0c0f5fd9e71",
+      "reviewedAt": "2026-12-17",
+      "sha256": "d8c333ded43459205d93128bf7c790c8cf488c4816fdeb69f197397311120849",
       "requirementIds": []
     },
     {
       "id": "design-voice-and-tone",
       "url": "https://shopify.dev/docs/apps/design/content/voice-and-tone",
-      "reviewedAt": "2026-09-05",
-      "sha256": "a83c89d3da0ae5f0be629911b3cd26f9e0876d7b7c70bfd684fd714fd34bce97",
+      "reviewedAt": "2026-12-17",
+      "sha256": "9ed6d7b74588afd072301cbe79e386c35b2f82b4881d34ca6f71e59a4e1e7561",
       "requirementIds": []
     },
     {
       "id": "design-grammar-and-mechanics",
       "url": "https://shopify.dev/docs/apps/design/content/grammar-and-mechanics",
-      "reviewedAt": "2026-09-05",
-      "sha256": "d2a8aecf8a58ed61cfd1f247308fec7e54ca8becfe89dc3d88f6b947fd1ebf0c",
+      "reviewedAt": "2026-12-17",
+      "sha256": "0543d788f91c6233ae6f573ee16b1b6a58ea3fe1d71683b4689f3f17d872616f",
       "requirementIds": []
     },
     {
       "id": "design-layout",
       "url": "https://shopify.dev/docs/apps/design/layout",
-      "reviewedAt": "2026-09-05",
-      "sha256": "2006c28133a7e72e34819c2ff06f9b3bfc273f075f968637296a1e64dd7e7806",
+      "reviewedAt": "2026-12-17",
+      "sha256": "70849770863fe3ed10571450a44e1018474bde8a9dbf43b726b8c9c5c54e6fb5",
       "requirementIds": []
     },
     {
       "id": "design-visual-design",
       "url": "https://shopify.dev/docs/apps/design/visual-design",
-      "reviewedAt": "2026-09-05",
-      "sha256": "514734ba8db6d0be6345dbdb11edabecfeef97a01c8208c691d71a39932620bf",
+      "reviewedAt": "2026-12-17",
+      "sha256": "77d67aa3551bf0b84ea7b4d5d19a06d74f4f236184551c96c976f091285af265",
       "requirementIds": []
     },
     {
       "id": "design-app-structure",
       "url": "https://shopify.dev/docs/apps/design/app-structure",
-      "reviewedAt": "2026-09-05",
-      "sha256": "6798bb379fd3db5fd481f04f91618867e9421d427c75c4cd96a59550035df33e",
+      "reviewedAt": "2026-12-17",
+      "sha256": "09da13acfb6c6440c75b6c886850b34c4f3cff14c29055f6639564325df857cb",
       "requirementIds": []
     },
     {
       "id": "design-subscription-apps",
-      "url": "https://shopify.dev/docs/apps/design/user-experience/subscription-apps",
-      "reviewedAt": "2026-09-05",
-      "sha256": "a5f748c5172b8a357732e5939eed441cb1deee8950e3fe0d210e6917331555f5",
+      "url": "https://shopify.dev/docs/storefronts/themes/pricing-payments/subscriptions/subscription-ux-guidelines",
+      "reviewedAt": "2026-12-17",
+      "sha256": "b10a08b938aada87b892ed72ce0db350197b66c5255a75fa1a3fba844c16adae",
       "requirementIds": []
     },
     {
       "id": "iframe-protection",
-      "url": "https://shopify.dev/docs/apps/build/security/set-up-iframe-protection",
-      "reviewedAt": "2026-09-05",
-      "sha256": "6f598f2d45c36299cc2d5ea218aa8c3be8b8fd0cc0d5ccb33d99b0b0a506cb2f",
+      "url": "https://shopify.dev/docs/apps/build/security/app-server/set-up-iframe-protection",
+      "reviewedAt": "2026-12-17",
+      "sha256": "de31a81e46f3cb14dc4ba9be82abb48e65b72a1d765b99dad63762c2b8d1ba70",
       "requirementIds": []
     },
     {
       "id": "webhook-hmac",
       "url": "https://shopify.dev/docs/apps/build/webhooks/verify-deliveries",
-      "reviewedAt": "2026-09-05",
-      "sha256": "0f78307b4f0701f45a4029b3cdacf052ade84c63cd72a5b1bf56f68a82e11c05",
+      "reviewedAt": "2026-12-17",
+      "sha256": "b44c8393e66e6164e3ec055fe8c4763f7dd53fd7a39ce9842bc0dc3d4dfe9990",
       "requirementIds": []
     },
     {
       "id": "storefront-performance",
       "url": "https://shopify.dev/docs/apps/build/performance/storefront",
-      "reviewedAt": "2026-09-05",
-      "sha256": "56aad72b6b339d82e68827ba14394c8669e6e5497d9b479468f263900ad2cb1c",
+      "reviewedAt": "2026-12-17",
+      "sha256": "11ac396ea6c2fc6f29312276d0fb27300815f36f03abb660d7b5535f934da7da",
       "requirementIds": []
     },
     {
       "id": "app-store-best-practices",
       "url": "https://shopify.dev/docs/apps/launch/shopify-app-store/best-practices",
-      "reviewedAt": "2026-09-05",
-      "sha256": "c468052284191134118404603beaf1d3b6e9b94a9c63a9fafbb031d16938217f",
+      "reviewedAt": "2026-12-17",
+      "sha256": "a4759ade27182ffb0b67f6c98b5ed5661df8f9b98cd37964e31f58afc47d2eb2",
       "requirementIds": []
     },
     {
       "id": "polaris-cdn-versioning",
-      "url": "https://shopify.dev/changelog/the-polaris-cdn-is-adopting-semantic-versioning",
-      "reviewedAt": "2026-09-24",
-      "sha256": "1440809ecd963948384088e9952057efc205d8b84fa322bb7800a7b8f781b90e",
+      "url": "https://shopify.dev/changelog/posts/the-polaris-cdn-is-adopting-semantic-versioning",
+      "reviewedAt": "2026-12-17",
+      "sha256": "a43898b1135369f73034b3d80f74b4f2548bd58214be394a1c7deb9d42630105",
       "requirementIds": []
     },
     {
       "id": "flow-templates",
       "url": "https://shopify.dev/docs/apps/build/flow/templates/reference",
-      "reviewedAt": "2026-09-24",
-      "sha256": "e4fa5d7529185e44e667df7bef65f252677e13175e86e8fa20b2cbe278a046c4",
+      "reviewedAt": "2026-12-17",
+      "sha256": "bd901caf96810d1134777d2de16cd70b42398a007bffc91782f4578ec2d5a867",
       "requirementIds": []
     },
     {
       "id": "flow-action-endpoints",
       "url": "https://shopify.dev/docs/apps/build/flow/actions/endpoints",
-      "reviewedAt": "2026-09-24",
-      "sha256": "d3d49288bcdd7814d1eab860cc29025311efadacb491215a446b9495c03ed507",
+      "reviewedAt": "2026-12-17",
+      "sha256": "3d35d0608a3833dbf239aefdd6e7193c91ac21b044bd5a0df112b3435b2be7af",
       "requirementIds": []
     },
     {
       "id": "checkout-web-components",
       "url": "https://shopify.dev/docs/apps/build/checkout/migrate-to-web-components",
-      "reviewedAt": "2026-09-24",
-      "sha256": "9541a42cfe22b641f256d183e84a05eab3d4ed1924f919682e147e3e6065cb44",
+      "reviewedAt": "2026-12-17",
+      "sha256": "bb13e0af2f2c14c9ac7d99a01da5377dc955ada17c8d8089c6544bde33213941",
       "requirementIds": []
     },
     {
       "id": "customer-account-web-components",
       "url": "https://shopify.dev/docs/apps/build/customer-accounts/migrate-to-web-components",
-      "reviewedAt": "2026-09-24",
-      "sha256": "97465e125a5dc1a98cc3ab4db966ae0b3417836381f9d194dc5cd5a19ec3ef67",
+      "reviewedAt": "2026-12-17",
+      "sha256": "39ec3a967e3d571d87ac8661956e08aee752da8b86adb4a9e6c6b4ffbf7547ec",
       "requirementIds": []
     },
     {
       "id": "events-subscriptions",
       "url": "https://shopify.dev/docs/apps/build/events/subscribe",
-      "reviewedAt": "2026-09-24",
-      "sha256": "97e48db9952f549031b1a505c3d4822bce2d126e844cf5f020b8ebe97814e46e",
+      "reviewedAt": "2026-12-17",
+      "sha256": "acdb7eba032928bc6e1afd45516eb786c8975c9b5cee8babb9c47f9f18507c05",
       "requirementIds": []
     }
   ],
@@ -1009,6 +996,14 @@
     "blockchain-flow": {
       "kind": "runtime",
       "evidence": "Exercise approval gates, purchase, minting, claim delivery and fulfillment tracking in a test environment. Review on-chain payloads for personal information and preserve recipient authorization."
+    },
+    "offline-token-expiry": {
+      "kind": "runtime",
+      "evidence": "For public apps using offline Admin API access, exercise first authorization, refresh and migrated installations for each API used. Verify expiry and renewal without retaining credentials."
+    },
+    "home-overview": {
+      "kind": "runtime",
+      "evidence": "Revisit home after setup. Verify that current integration status, actionable merchant tasks and access to support remain easy to find."
     }
   },
   "tools": {
@@ -1571,6 +1566,13 @@
       "category": "general",
       "protocol": "transport-security",
       "tools": ["app-url-security", "webhook-subscription-contract"]
+    },
+    {
+      "id": "app-store/3.1.2",
+      "source": "app-store",
+      "category": "general",
+      "protocol": "offline-token-expiry",
+      "tools": []
     },
     {
       "id": "app-store/3.2.1",
@@ -3602,14 +3604,14 @@
     },
     {
       "id": "review-onboarding",
-      "source": "review-onboarding",
+      "source": "review-app-home-page",
       "protocol": "onboarding-and-home",
       "tools": ["app-ux-review"],
       "surfaces": ["app-home"]
     },
     {
       "id": "review-marketing",
-      "source": "review-marketing",
+      "source": "review-alerts",
       "protocol": "promotion-and-entitlements",
       "tools": ["app-ux-review"],
       "surfaces": ["app-home"]
@@ -3617,7 +3619,7 @@
     {
       "id": "review-app-home-page",
       "source": "review-app-home-page",
-      "protocol": "onboarding-and-home",
+      "protocol": "home-overview",
       "tools": ["app-ux-review"],
       "surfaces": ["app-home"]
     },

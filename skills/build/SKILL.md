@@ -1,29 +1,26 @@
 ---
 name: build
-description: Writes and changes code and tests for the most value from the least code. Use when implementing a feature, fixing a bug, refactoring, or writing tests.
+description: Writes and changes code and tests for the most value from the least code. Use when implementing a feature, fixing a bug, refactoring, writing tests or auditing a suite.
 ---
 
 # Build
 
-Judge the result, not the steps. Done: everything asked works, nothing unasked exists, and no line could go without losing behavior. No required order, except: a bug's story fails before its fix.
+Trace the desired outcome through every affected entry point. Challenge a conflicting proposal with a counterexample. [Align](../align/SKILL.md) on unresolved product choices. Reproduce a bug with a failing story before the fix. Keep expectations steady, make it work, then simplify.
 
 ## Code
 
-- Smallest code that fully does the job. A need that is not here today gets nothing: no option, layer, factory or generic for one caller.
-- Before writing, look for what already does this. Use it when both will evolve together; duplicate when coupling them makes no sense. KISS and YAGNI outrank DRY.
-- Existing code is evidence, not a standard. Match its conventions, never copy its defects (swallowed errors, null for failure, float money), and leave unrelated legacy alone.
-- Nothing implicit: no silent default, fallback, coercion or swallowed error. A failure stays explicit and reaches someone who can act. Check what the spec refuses and what arrives from outside the system. A caller breaking a stated contract gets no guard and no test.
-- Renaming or removing an export or field: search the whole repository and docs for readers.
-- Spend care where change is slow. Internals may stay plain. Exports, stored data, wire formats and anything many callers share: expose the least a caller needs, name it for that caller, think through failure and evolution first.
+- Use the least code that fully meets the need. Reuse an existing capability when both uses evolve together. Prefer duplication to coupling unrelated concepts. Drop speculative options, layers and fallbacks.
+- Match local conventions. Leave unrelated legacy alone. Keep failures explicit and actionable. Validate external input and specified refusals. Trust established internal invariants.
+- Spend care on decisions that are costly to reverse. For exports, stored data and wire formats, expose the least callers need. Check failure and evolution. Search the repository and docs for readers before renaming or removing anything.
 
 ## Tests
 
-- A test reads top to bottom as a short story in the words of the spec: a state, one use of the public entry, an observable outcome, one named step per line. No loop, condition, computed name, mutation or data table. A project's story API is that form where it exists; elsewhere plain tests, no invented framework. Clocks, timers and randomness are controlled.
-- A reader who knows the spec, not the code, follows a story without leaving it. What makes this story differ, and its expected outcome as a literal from the spec, stay visible in it, never behind a positional argument or a recomputation. Setup repeated across stories goes in a small builder that defaults what the story ignores and takes what differs by name.
-- One behavior per story, named for it: the success path, each refusal, each boundary, each defect the spec promises. Nothing unpromised: helpers, call order, wording, unspecified inputs.
-- Every story catches a defect no other catches, or it is absent.
-- Plain examples by default; a wider means only for the failure it fits: a property for wide inputs, a contract at a module boundary, a model for state over time, end to end for real wiring, mutation or proof for money or security.
+- Which defect could pass because code and tests share an assumption? Observe results, state and forbidden effects through a caller or later operation. Cover success, refusals, meaningful edges and interactions. Include distinct paths to the same result when they can fail independently.
+- Write each example as a short story in domain terms, one named step per line. Show the starting state, public action and expected outcome in reading order. Keep distinguishing inputs and literal expectations visible. Use the project's story API where available. Otherwise use plain tests. Keep loops, branching, computed names, data tables and setup mutations out of stories. Builders can default incidental details and take differences by name.
+- Derive expectations independently. Check exact closed values, required fields and forbidden leaks on extensible outputs. Allow valid alternatives. Control time and randomness. Bound waits and clean up.
+- Test shared logic once. Replay contract cases against independent implementations. Exercise real wiring end to end where it can break. Keep each check that catches a distinct plausible fault.
+- For risky combinations, state transitions, drifting doubles or weak assertions, consult [strategies](references/strategies.md) for property, model, contract, mutation and formal checks. Bound exploration. Keep minimal counterexamples in CI. Add recurring cost only for material uncovered risks.
 
 ## Finish
 
-Reread the diff once, as a reviewer paid to delete. Remove what carries no behavior. Then stop.
+Reread the diff for code you can remove. Run required gates and disclose skips or gaps.

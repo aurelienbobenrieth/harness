@@ -1,5 +1,12 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "{index,cli,main}.{js,mjs,cjs,jsx,ts,tsx,mts,cts}!",
+    "src/{index,cli,main}.{js,mjs,cjs,jsx,ts,tsx,mts,cts}!",
+    "docs/shopify-admin/examples/app-home.mjs",
+    "docs/shopify-admin/examples/admin-shell.js",
+    "docs/shopify-admin/examples/admin-type.js"
+  ],
   "ignore": [
     ".stryker-tmp/**",
     "examples/conformance-core/closed-design-system-probe.example.ts",

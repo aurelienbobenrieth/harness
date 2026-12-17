@@ -4,6 +4,18 @@
 
 **Lint rules, tool configs, conformance checks, and agent skills that steer TypeScript projects, so the same mistake is caught by a tool the second time.**
 
+## Install with your agent
+
+Open the target project and send your coding agent this message.
+
+```text
+Install https://github.com/aurelienbobenrieth/harness in this project.
+```
+
+Agents, start with [install-harness](skills/install-harness/SKILL.md). By default, install shared skills and select packages per workspace. Ask what the project will run if the stack is unclear. No Harness CLI is required.
+
+## How Harness works
+
 ```mermaid
 flowchart LR
   F[recurring mistake] --> T{deterministic trigger?}
@@ -80,10 +92,10 @@ CI on `main` runs Linux + Windows on Node 22/24 plus the declared runtime floors
 
 | If you want…                        | Go to                                                                                        |
 | ----------------------------------- | -------------------------------------------------------------------------------------------- |
-| to add Harness to a project         | ask your agent to use the [install-harness](skills/install-harness/SKILL.md) skill           |
 | the philosophy in one page          | [operating model](docs/operating-model.md)                                                   |
 | what Harness owns vs upstream tools | [rule ownership](docs/rule-ownership.md)                                                     |
 | Shopify App Store / BFS coverage    | [Shopify guide](docs/shopify.md)                                                             |
+| to design a merchant workflow       | [Shopify Admin pattern catalogue](docs/shopify-admin/README.md)                              |
 | the agent skills                    | [skills guide](docs/skills.md)                                                               |
 | to contribute                       | [CONTRIBUTING](CONTRIBUTING.md) · [SECURITY](SECURITY.md) · [CODEOWNERS](.github/CODEOWNERS) |
 | where the ideas came from           | [CREDITS](CREDITS.md)                                                                        |

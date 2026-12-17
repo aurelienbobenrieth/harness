@@ -98,20 +98,23 @@ Verify: `rg "@attribution"`.
 
 ## Skills
 
-Load the matching skill before acting:
+Load the matching skill before acting.
 
 ```text
-README, ADR/PDR, PR text, reference doc     → communication
-open requirements, ambiguous domain terms   → align
-feature, fix, refactor, writing tests       → build
-commit, history, push, PR                   → git
-review a change                             → code-review
-delegate, fan out, long autonomous run      → economy
-same correction twice, recurring friction   → retrospect
-Shopify app readiness                       → shopify-review
-embedded Shopify app UI that looks native   → shopify-pattern
-add Harness to a project                    → install-harness
+README, ADR/PDR, PR text, reference doc             → communication
+delegation, parallel or long-running work           → economy
+open requirements, domain terms, fact ownership     → align
+feature, fix, refactor, test design or suite audit  → build
+commit, history, push or PR                         → git
+review a change                                     → code-review
+requested retro, recurring rework or T3 triage      → retrospect
+add Harness to a project                            → install-harness
+merchant workflows or Admin-style internal UI       → shopify-ui
+measure, compare or score embedded Shopify UI       → shopify-pattern
+Shopify readiness, scoped audit or remediation      → shopify-review
 ```
+
+Route merchant workflows to `shopify-ui` even when the request only describes a business goal. Start from [merchant intent](docs/shopify-admin/README.md).
 
 ## Style
 

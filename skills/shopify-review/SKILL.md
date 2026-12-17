@@ -1,35 +1,30 @@
 ---
 name: shopify-review
-description: Review a Shopify app against App Store, Built for Shopify, Polaris, copy, accessibility, and integration requirements, choosing the right lint, conformance, and runtime evidence per surface. Use when asked to review Shopify app readiness or quality, or before an App Store submission. Not for routine isolated edits.
+description: Audit Shopify app readiness or fix review findings and recheck them. Use for App Store submission, Built for Shopify, or a scoped audit of app UX, Polaris, content, accessibility or integrations. For routine merchant UI changes use shopify-ui.
 ---
 
 # Shopify review
 
-## Scope
+**Audit by default.** Inspect, exercise and report. Leave code, configuration and merchant data untouched. A request for recommendations stays read-only.
 
-- Read surfaces, distribution, deployment, versions, categories from the project. Each surface is its own contract: App Home components don't govern checkout, admin extensions, customer accounts, payments, Liquid.
-- Official `shopify-app-store-review` skill/Dev MCP installed: use alongside, never instead (they check current requirements; this skill owns evidence and Harness tooling). Telemetry off (`DO_NOT_TRACK=1`, or toolkit opt-out file).
-- Cite the exact [App Store](https://shopify.dev/docs/apps/launch/shopify-app-store/app-store-requirements), [BFS](https://shopify.dev/docs/apps/launch/built-for-shopify/requirements), [App Home](https://shopify.dev/docs/api/app-home/latest/web-components), or [design](https://shopify.dev/docs/apps/design) section before calling anything an error. Conflicts: record; examples aren't contracts.
-- Harness only: `pnpm shopify:plan <profile.json>` lists pending items from `policy/shopify-requirements.json` (BFS includes App Store; unreviewed categories stay in); `pnpm shopify:sources` detects drift, never updates policy.
+**When asked to fix**, establish the baseline first. Correct confirmed defects within the requested scope, then repeat the audit against the final revision. No separate approval for each local fix. Respect project restrictions. Changes to live stores, billing, permissions, deployment or submission need specific authorization.
 
-## Evidence owner
+## Establish scope
 
-- Native HTML, Polaris: scoped lint; reuse upstream a11y rules, no prose regexes or copy autofix. App Home on older Polaris major or Polaris React: flag the restyle migration, check its current BFS deadline; 2.0 changes styles, not the component API.
-- Manifest, extensions, built output: conformance, explicit deployment.
-- Copy, UX: scoped agentlint or direct review; findings aren't approval. Headers, auth, webhooks, navigation, entitlements, keyboard, layout: app tests (webhook controls execute app behavior: isolated handlers, fixtures).
+Infer distribution, deployment, versions, surfaces and categories from the project. For a narrow question, trace just that path. For a full readiness review, [account for every applicable item](references/coverage.md). Keep uncertain applicability open.
 
-## Extensions
+Check the relevant official [App Store](https://shopify.dev/docs/apps/launch/shopify-app-store/app-store-requirements), [Built for Shopify](https://shopify.dev/docs/apps/launch/built-for-shopify/requirements), [App Home](https://shopify.dev/docs/api/app-home/latest/web-components) or [design](https://shopify.dev/docs/apps/design) section. Honor a requested snapshot and label its limits. Separate obligations, recommendations and observed Admin patterns. Resolve conflicts by applicability and version. Keep unresolved conflicts visible.
 
-Shopify rejects at deploy a UI extension over 64 KB compressed, 128 KB for a full-page customer account extension ([optimize bundle size](https://shopify.dev/docs/apps/build/app-extensions/optimize-bundle-size)). Built as the Shopify CLI builds it, a measured checkout extension was 130,747 B raw; 71,093 B without Effect, 60,751 B once plain TypeScript.
+## Gather evidence
 
-- Vanilla TypeScript; no runtime library beyond Shopify's own. No Effect, no analytics SDK: send events (PostHog, for instance) through a plain `fetch`.
-- Imports that tree-shake: named imports from side-effect-free modules, never a namespace or barrel that pulls a whole library.
-- Run `checkout-bundle-size` on a real build of each extension; source size is no evidence.
+- Use Shopify's `shopify-app-store-review` and Dev MCP when installed, with telemetry off (`DO_NOT_TRACK=1`). Reuse checks matching the target revision. Follow each tool's coverage limits.
+- Inspect manifests, extension targets, permissions and built output with conformance checks. Check each extension bundle on its actual build. Scope lint and accessibility rules to the surface.
+- For App Home use [shopify-ui](../shopify-ui/SKILL.md) to exercise keyboard, mobile, recovery and navigation. Check the Polaris migration deadline and distinguish simulated from hosted behavior.
+- Use agentlint findings as leads. Review rendered labels, consequences, recovery and translations in context using [voice](https://shopify.dev/docs/apps/design/content/voice-and-tone) and [mechanics](https://shopify.dev/docs/apps/design/content/grammar-and-mechanics). Preserve names, user input and consent. Avoid mechanical copy fixes.
+- Exercise integrations through app code. Check authentication, tenant isolation, entitlement changes and failure paths. For each webhook handler prove invalid signatures are rejected before processing and valid deliveries succeed using isolated fixtures. Match performance evidence to app, population, statistic and window.
 
-## Copy
+## Resolve and report
 
-Merchant task to outcome, consequence, next action (labels, recovery, translations included); [Voice](https://shopify.dev/docs/apps/design/content/voice-and-tone) per situation, [mechanics](https://shopify.dev/docs/apps/design/content/grammar-and-mechanics) per locale. Preserve names, quoted input, consent wording.
+For repairs, [reproduce and fix the cause](../build/SKILL.md), protect against regression and check adjacent flows. Keep expectations fixed. Mark fixed only after observing the corrected outcome. Continue independent work around blockers.
 
-## Report
-
-Defects, then evidence and gaps. Dashboard/submission/legal/live-store evidence stays unresolved. Green is not acceptance or BFS.
+Use the requested format. Lead with readiness for the reviewed scope, blockers and impact. Tie findings to a section or ID, location, observed behavior and next action. Show changes with before/after evidence, then remaining uncertainty and the exact missing proof. Keep dashboard, submission and live-store checks open without direct evidence. Never infer Shopify approval.

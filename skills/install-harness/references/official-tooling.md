@@ -1,6 +1,6 @@
 # Official tooling first
 
-Load when the consumer uses one of these stacks. Official tool before any Harness equivalent; verify versions against the registry at install time.
+Check the official tool first for each technology in use. Verify registry versions and compatibility at install time. Only connect external accounts or MCP services on request.
 
 | Stack       | Use first                                                                                                                                                                                                                             | Notes                                                                                                                                                                                                              |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

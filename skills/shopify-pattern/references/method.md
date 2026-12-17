@@ -28,15 +28,15 @@ The reference is the dev store named in `project.md` (`/orders`, `/discounts`, `
 - A state that cannot be captured is said in the sheet's `adminSteps`, with the nearest substitute.
 - Parallel agents: one admin tab per agent hits the browser's tab limit; measure in small waves.
 
-**Admin writes.** Read only, with one exception: a record named `zz pattern test` may be created in the dev store when a state needs it (modal result, toast, empty after delete) and must be deleted in the same pass. Touch no other record. Never send, install, buy or confirm a destructive modal on anything else. Leave other forms with Discard. Do not stop to ask about this.
+**Admin writes.** Compare and score are read-only. For other tasks a state requiring a write stays unverified unless the user explicitly authorizes creating and deleting a dev-store fixture. Use a single new `zz pattern test` record. Record its ID, delete only that record in the same pass and report cleanup. Never send, install, purchase or alter pre-existing data.
 
 ## Verify
 
 1. **Compare** each element against its sheet, to 0 differences.
 2. **States:** bounding boxes before and after hover and open must not shift.
 3. **Keyboard:** Tab, Enter, Escape, arrows; focus ring on keyboard only.
-4. **Controls:** click each one once; a control with no effect is a bug unless it is a native select. Real mouse coordinates only.
-5. **Flows:** fill a modal, save, discard, follow links, go back.
+4. **Controls:** exercise each authorized interaction once. Skip writes outside scope. a control with no effect is a bug unless it is a native select. Real mouse coordinates only.
+5. **Flows:** follow links and return. Test edits, saves and discards on isolated fixtures within scope.
 6. **Variants:** every variant `project.md` lists that changes the screen.
 7. **Widths:** 1440, 1920, phone.
 8. **Look:** screenshot both sides at one width, by eye, last.

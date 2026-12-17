@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Visibilité IA</title>
+    <script src="https://cdn.shopify.com/shopifycloud/polaris-2.0.js"></script>
+  </head>
+  <body>
+    <ui-save-bar id="question-actions" hidden>
+      <button variant="primary">Enregistrer</button>
+      <button>Annuler</button>
+    </ui-save-bar>
+    <s-page heading="Visibilité IA">
+      <div id="dashboard">
+        <s-stack gap="base">
+          <s-query-container>
+            <s-grid gridTemplateColumns="@container (inline-size > 520px) 1fr 1fr, 1fr" gap="base">
+              <s-section><s-text color="subdued">Réponses analysées</s-text><s-heading>120</s-heading></s-section>
+              <s-section><s-text color="subdued">Mentions de la boutique</s-text><s-heading>32</s-heading></s-section>
+            </s-grid>
+          </s-query-container>
+          <s-section heading="Questions suivies" padding="none">
+            <s-table>
+              <s-table-header-row>
+                <s-table-header listSlot="primary">Question</s-table-header>
+                <s-table-header listSlot="secondary">Source</s-table-header>
+                <s-table-header listSlot="labeled">Mentions</s-table-header>
+              </s-table-header-row>
+              <s-table-body>
+                <s-table-row>
+                  <s-table-cell
+                    ><s-button id="city" variant="tertiary">Quel vélo pour la ville ?</s-button></s-table-cell
+                  >
+                  <s-table-cell>ChatGPT</s-table-cell>
+                  <s-table-cell>24 sur 60</s-table-cell>
+                </s-table-row>
+                <s-table-row>
+                  <s-table-cell
+                    ><s-button id="helmet" variant="tertiary">Quel casque pour enfant ?</s-button></s-table-cell
+                  >
+                  <s-table-cell>Perplexity</s-table-cell>
+                  <s-table-cell>8 sur 60</s-table-cell>
+                </s-table-row>
+              </s-table-body>
+            </s-table>
+          </s-section>
+        </s-stack>
+      </div>
+      <div id="editor" hidden>
+        <s-section heading="Libellé interne">
+          <s-stack gap="base">
+            <s-text-field label="Libellé" details="La question envoyée reste inchangée."></s-text-field>
+            <div id="error" hidden>
+              <s-banner tone="critical" heading="Enregistrement impossible">
+                Votre saisie est conservée. Réessayez d’enregistrer le libellé.
+              </s-banner>
+            </div>
+            <div id="local-actions" hidden>
+              <s-stack direction="inline" gap="small" justifyContent="end">
+                <s-button id="cancel">Annuler</s-button>
+                <s-button id="apply" variant="primary">Enregistrer</s-button>
+              </s-stack>
+            </div>
+            <div id="back">
+              <s-button variant="tertiary">Retour aux questions</s-button>
+            </div>
+          </s-stack>
+        </s-section>
+      </div>
+    </s-page>
+    <script>
+      /** @attribution Shopify App Home (public component API, independent synthetic workflow) */
+      const dashboard = document.querySelector("#dashboard");
+      const editor = document.querySelector("#editor");
+      const label = document.querySelector("s-text-field");
+      const error = document.querySelector("#error");
+      const bar = document.querySelector("ui-save-bar");
+      const bridge = window.shopify?.saveBar;
+      const local = document.querySelector("#local-actions");
+      const back = document.querySelector("#back");
+      const apply = document.querySelector(bridge ? 'ui-save-bar [variant="primary"]' : "#apply");
+      const cancel = document.querySelector(bridge ? "ui-save-bar button:last-child" : "#cancel");
+      if (bridge) bar.hidden = false;
+      const key = (question) => "demo:question:" + question.id;
+      let selected;
+      const dirty = () => selected && label.value.trim() !== selected.textContent;
+      function sync() {
+        apply.disabled = !label.value.trim();
+        const changed = Boolean(dirty());
+        if (changed === back.hidden) return;
+        back.hidden = changed;
+        if (bridge) void bridge[changed ? "show" : "hide"](bar.id);
+        else local.hidden = !changed;
+      }
+      for (const edit of dashboard.querySelectorAll("s-button")) {
+        edit.textContent = sessionStorage.getItem(key(edit)) ?? edit.textContent.trim();
+        edit.addEventListener("click", () => {
+          selected = edit;
+          label.value = edit.textContent;
+          dashboard.hidden = true;
+          editor.hidden = false;
+          sync();
+          label.focus();
+        });
+      }
+      label.addEventListener("input", () => {
+        error.hidden = true;
+        sync();
+      });
+      window.addEventListener("beforeunload", (event) => {
+        if (dirty()) event.preventDefault();
+      });
+      function closeEditor() {
+        if (!selected) return;
+        label.value = selected.textContent;
+        error.hidden = true;
+        sync();
+        editor.hidden = true;
+        dashboard.hidden = false;
+        selected.focus();
+        selected = undefined;
+      }
+      back.querySelector("s-button").addEventListener("click", () => {
+        if (!dirty()) closeEditor();
+      });
+      cancel.addEventListener("click", closeEditor);
+      function save() {
+        const value = label.value.trim();
+        if (!dirty() || !value) return;
+        try {
+          sessionStorage.setItem(key(selected), value);
+        } catch {
+          error.hidden = false;
+          return;
+        }
+        selected.textContent = value;
+        closeEditor();
+      }
+      apply.addEventListener("click", save);
+      label.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" || event.isComposing || event.repeat) return;
+        event.preventDefault();
+        save();
+      });
+    </script>
+  </body>
+</html>

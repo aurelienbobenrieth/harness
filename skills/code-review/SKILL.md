@@ -1,24 +1,16 @@
 ---
 name: code-review
-description: Review a diff, branch, or PR for defects that change outcomes and for drift from what was asked, beyond what lint, agentlint, and tests already enforce. Use when asked to review, before marking a non-trivial PR ready, or when assessing someone else's change. Not for style preferences, or for fixing unless the task includes it.
+description: Review a diff, branch or PR for defects, drift from human intent and avoidable complexity. Use on request or before marking a nontrivial PR ready.
 ---
 
-# Code Review
+# Code review
 
-- Gates first (`check`, agentlint `check`); report failures as-is, don't re-derive their coverage. Unrun checks reported as unrun. PR: intended branch range, not just the working diff.
+Inspect the intended diff against the right base. Reuse relevant check results for the exact revision. Honor required gates and target remaining doubts with the smallest useful check. Inspect unfamiliar scripts before running them.
 
-## Two axes
+**Intent.** Compare actual effects with the request and recorded decisions. For any sensitive or far-reaching effect, verify that a human intended that consequence, especially for permissions, data models, database migrations and public contracts. Ask only about unresolved decisions.
 
-**Asked?** Change vs request/issue/spec: missing behavior, unrequested behavior, silently changed contracts.
+**Behavior.** Follow changed paths through callers and side effects. Which edge case could pass because code and tests share an assumption? Let the diff guide deeper checks of security, performance or reliability. Consider tenant isolation, query counts at scale, retries after partial failure, packed installs outside the workspace or mixed versions during rollout where relevant.
 
-**Correct?**
+**Simplicity.** Could less code, state or indirection deliver the same outcome? Look for implicit state machines in coupled flags or scattered guards. Check that states and transitions are explicit and each fact has one source of truth. Flag redundant prose. Prefer deterministic enforcement where feasible. Preserve rationale the code cannot express.
 
-- Follow changed values through parsing, auth, state, external calls, cleanup, outputs. Probe empty, repeated, partial-failure, cancellation, concurrent cases.
-- Public surface vs real consumers: exports, dependency ranges, generated files, migrations. A green workspace build hides broken installs.
-- Design: only on concrete cost (decision spread across modules, hidden dependency, pass-through layer, unreachable branch), never length/taste.
-- Tests: would they catch the bug? Independent oracles, fakes that can't share the mistake.
-
-## Findings
-
-- Falsify each via caller, invariant, or minimal repro first. Blocked: say what's uncertain. Format: location, trigger, consequence, fix direction. Rank impact x likelihood; no quota.
-- Fix only when authorized. None found: state scope and gaps, never "looks good" as certification.
+Try to disprove each concern with a caller, invariant or minimal reproduction. Rank by impact and likelihood. Distinguish verified defects, decisions needing human confirmation and simplifications with concrete savings. Give location, trigger, consequence and fix direction or precise question. Skip matters of taste. Disclose material gaps. If nothing warrants comment, say so and state the scope reviewed. Fix only when asked.

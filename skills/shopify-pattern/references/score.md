@@ -8,8 +8,8 @@ A score given without the admin's values beside our screen is an impression: mea
 
 1. **Scope.** Resolve the target to files and a route in the running app (`project.md` says how to open it). Ambiguous: ask once.
 2. **Inventory by intent,** from the running screen: each element, what the merchant learns there and does next. A page includes every modal, popover and flow it starts.
-3. **Match.** Search the catalog, read only the matching entries and their `Not when` neighbours. An entry exists and ours has another shape: a pattern finding. No entry: research and write it first. Never score against a guess or against our own component.
-4. **Compare.** For each element whose entry is marked `[sheet]`: run the compare (step 6 of the loop), once per state, in every variant `project.md` lists that changes the screen. No sheet: measure the admin first ([sheets](sheets.md)). Then click every control and walk each flow. What no compare ran on, or a state nobody exercised, is `not checked`, never passing.
+3. **Match.** Search the catalog, read only the matching entries and their `Not when` neighbours. An entry exists and ours has another shape: a pattern finding. No entry: research it and propose an entry in the report. Never score against a guess or against our own component.
+4. **Compare.** For each element whose entry is marked `[sheet]`: run the compare (step 6 of the loop), once per state, in every variant `project.md` lists that changes the screen. No sheet: measure the admin first ([sheets](sheets.md)). Exercise only read-only interactions. What no compare ran on, or a state nobody exercised, is `not checked`, never passing.
 5. **Anchor.** When the project has a `calibration.md`, name the nearest case in it and what differs.
 6. **Report, then stop** and ask which findings to fix. Approved fixes go through the loop, one finding at a time; score again and show before and after.
 
@@ -57,4 +57,4 @@ No app average: a mean hides the screen that would be rejected. Write the result
 
 A route not run is `not checked`.
 
-Write back to the project folder, in the same pass, what scoring taught: a component's status in `components.md`, a map in `ours/`, a state or a nuance the admin showed, a new case in `calibration.md` when the owner gives a score.
+Report proposed changes to component status, maps, states or calibration. Save them only as part of an authorized update.

@@ -1,0 +1,1172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin pattern checks</title>
+    <style>
+      body {
+        max-width: 760px;
+        margin: 6vw auto;
+        padding: 16px;
+        font: 15px/1.5 system-ui;
+        color: #101010;
+      }
+      h1 {
+        font-size: 26px;
+        font-weight: 550;
+      }
+      label {
+        display: grid;
+        gap: 12px;
+        background: #f4f4f4;
+        padding: 20px;
+        border-radius: 20px;
+      }
+      iframe {
+        position: fixed;
+        left: 0;
+        top: 0;
+        border: 0;
+        opacity: 0.01;
+        pointer-events: none;
+      }
+      li {
+        padding: 10px;
+        border-bottom: 1px solid #ddd;
+        white-space: pre-wrap;
+        font-variant-numeric: tabular-nums;
+      }
+      [data-result="pass"] {
+        color: #006741;
+      }
+      [data-result="fail"] {
+        color: #9e2015;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Admin pattern checks</h1>
+    <p>
+      Choose one or more local examples. Each runs in isolated browser frames. Geometry checks disable motion. Checks
+      compare rounded CSS pixels and exercise local state changes.
+    </p>
+    <label>Products, order draft and deferred payment examples<input type="file" accept=".html" multiple /></label>
+    <ul aria-live="polite"></ul>
+    <script src="admin-shell.js"></script>
+    <script>
+      async function inspect(page, index) {
+        const failures = [];
+        let checks = 0;
+        const get = (selector) => document.querySelector(selector);
+        const all = (selector) => [...document.querySelectorAll(selector)];
+        function check(name, observed, expected) {
+          checks++;
+          if (JSON.stringify(observed) !== JSON.stringify(expected)) {
+            failures.push(name + " expected " + JSON.stringify(expected) + ", got " + JSON.stringify(observed));
+          }
+        }
+        function box(selector, targets) {
+          const rect = get(selector).getBoundingClientRect();
+          check(selector, [rect.x, rect.y, rect.width, rect.height].map(Math.round), targets[index]);
+        }
+        function enter(selector, value) {
+          get(selector).value = value;
+          get(selector).dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        function click(selector) {
+          get(selector).click();
+        }
+        function closeWith(selector) {
+          if (get(selector).disabled) throw new Error(selector + " cannot close the dialog while disabled");
+          return new Promise((resolve, reject) => {
+            const timer = setTimeout(() => reject(new Error(selector + " did not close the dialog")), 3000);
+            get("dialog").addEventListener(
+              "close",
+              () => {
+                clearTimeout(timer);
+                resolve();
+              },
+              { once: true },
+            );
+            click(selector);
+          });
+        }
+        try {
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+          await document.fonts.ready;
+          if (page === "terms") {
+            const action = (a) => '[data-a="' + a + '"]';
+            const hit = (a) => {
+              const target = get(action(a));
+              if (!target || target.disabled) throw Error(a + " unavailable");
+              target.click();
+            };
+            const set = (name, value) => {
+              const field = get('[name="' + name + '"]');
+              field.value = value;
+              field.dispatchEvent(new Event("change", { bubbles: true }));
+            };
+            const settle = async () => {
+              const end = Date.now() + 10000;
+              while (get("main").inert && Date.now() < end) await new Promise((r) => setTimeout(r, 40));
+              if (get("main").inert) throw Error("Saving never finished");
+            };
+            const fits = (name) => {
+              check(
+                name + " fits",
+                get("main").scrollWidth <= get("main").clientWidth + 1 && get("body").scrollWidth <= innerWidth,
+                true,
+              );
+            };
+            function nav(dest) {
+              if (index === 3) {
+                hit("nav");
+                click("#menu " + action("go:" + dest));
+                return;
+              }
+              const config = ["settings", "partners"].includes(dest);
+              click((innerWidth < 768 ? "#dock " : "#rail ") + action("go:" + (config ? "settings" : dest)));
+              if (config && (innerWidth < 768 || dest === "partners"))
+                click("#options section " + action("go:" + dest));
+            }
+            const press = (el, key, extra = {}) =>
+              el.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...extra }));
+            const railWidth = () =>
+              getComputedStyle(get("aside")).visibility === "hidden" ? 0 : get("aside").offsetWidth;
+            check("rail", railWidth(), index === 3 || innerWidth < 768 ? 0 : innerWidth < 800 ? 60 : 220);
+            if (index >= 4) {
+              const mobile = innerWidth < 768;
+              enter("#q", "alize");
+              if (mobile) {
+                click("#dock " + action("drawer"));
+                check("drawer open", get("main").inert, true);
+                check("drawer push", get("main").getBoundingClientRect().x, 364);
+                check("drawer rhythm", get("#primary button").getBoundingClientRect().y, 126);
+                check("drawer tools", get("#rail " + action("shut")).offsetHeight, 48);
+                press(document, "Escape");
+                check("drawer closed", get("main").inert, false);
+                click("#dock " + action("go:settings"));
+                check("settings index", get(".hub").offsetWidth, innerWidth);
+                click("#options section " + action("go:settings"));
+              } else nav("settings");
+              check("settings offset", get("main").getBoundingClientRect().x, mobile ? 0 : 300);
+              fits("settings");
+              if (mobile) hit("sections");
+              hit("exit-settings");
+              check("restore query", get("#q").value, "alize");
+              check(
+                "restore workspace",
+                get("main").getBoundingClientRect().x,
+                mobile ? 0 : innerWidth < 800 ? 60 : 220,
+              );
+              if (innerWidth === 800) {
+                get("#no-motion").disabled = true;
+                const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+                get("aside").offsetWidth;
+                hit("fold");
+                const railMotion = get("aside")
+                  .getAnimations()
+                  .find((a) => a.transitionProperty === "width");
+                if (!reduced) {
+                  check("fold duration", railMotion?.effect.getTiming().duration, 250);
+                  if (railMotion) {
+                    railMotion.pause();
+                    railMotion.currentTime = 125;
+                    check(
+                      "moving together",
+                      railWidth() > 60 &&
+                        railWidth() < 220 &&
+                        Math.round(get("main").getBoundingClientRect().x) === railWidth(),
+                      true,
+                    );
+                  }
+                }
+                for (const a of document.getAnimations()) if (a.effect.getTiming().iterations !== Infinity) a.finish();
+                check("folded rail", railWidth(), 60);
+                const link = get("#rail " + action("go:list"));
+                press(link, "ArrowRight");
+                check("open flyout", get("#fly").contains(document.activeElement), true);
+                press(document, "Escape");
+                check("restore link", document.activeElement === link, true);
+                hit("fold");
+                for (const a of document.getAnimations()) if (a.effect.getTiming().iterations !== Infinity) a.finish();
+                check("expanded rail", railWidth(), 220);
+                nav("settings");
+                const panel = get("#options");
+                const duration = (node, p) =>
+                  node
+                    .getAnimations()
+                    .find((a) => a.transitionProperty === p)
+                    ?.effect.getTiming().duration;
+                if (!reduced) {
+                  check("settings column travel", duration(panel, "width"), 250);
+                  check("settings content fade", duration(panel.firstElementChild, "opacity"), 200);
+                  const entries = Array.from(panel.querySelectorAll("nav section button"), (button) =>
+                    button
+                      .getAnimations()
+                      .find((animation) => animation.animationName === "settings-entry")
+                      ?.effect.getTiming(),
+                  );
+                  check(
+                    "settings rows enter in order",
+                    entries.map((timing) => [timing?.duration, timing?.delay]),
+                    [
+                      [400, 10],
+                      [400, 20],
+                    ],
+                  );
+                  const toggle = get(".toggle");
+                  check("switch travel", getComputedStyle(toggle, "::before").transitionDuration, "0.25s");
+                  const start = toggle.checked ? 11 : 0;
+                  toggle.checked = !toggle.checked;
+                  const motion = toggle
+                    .getAnimations({ subtree: true })
+                    .find((a) => a.transitionProperty === "transform");
+                  motion?.pause();
+                  check(
+                    "switch travel at 50, 162.5 and 250 ms",
+                    [50, 162.5, 250].map((time) => {
+                      if (!motion) return null;
+                      motion.currentTime = time;
+                      const x = new DOMMatrix(getComputedStyle(toggle, "::before").transform).m41;
+                      return Math.round(Math.abs(x - start) * 100) / 100;
+                    }),
+                    [6.27, 11.85, 11],
+                  );
+                }
+                for (const a of document.getAnimations()) if (a.effect.getTiming().iterations !== Infinity) a.finish();
+                check("settings after transition", get("main").getBoundingClientRect().x, 300);
+                check(
+                  "settings search text origin",
+                  Math.round(get("#option-search input").getBoundingClientRect().x),
+                  107,
+                );
+              }
+              parent.postMessage({ checks, failures }, "*");
+              return;
+            }
+            check(
+              "create button painted",
+              getComputedStyle(get(action("go:create"))).backgroundColor,
+              "rgb(16, 16, 16)",
+            );
+            check("client and company groups", all("#results tbody tr").length, 12);
+            if (!index) {
+              const xy = (s) => [get(s).getBoundingClientRect().x, get(s).getBoundingClientRect().y].map(Math.round);
+              check("inset", xy("main"), [220, 4]);
+              check("search", xy(".query"), [236, 147]);
+              check("heading", xy("thead"), [236, 195]);
+            }
+            fits("list");
+            const keyOn = (el, key) =>
+              el.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+            const q = get("#q");
+            hit("filters");
+            keyOn(q, "Escape");
+            check(
+              "search keeps focus on dismiss",
+              [get("#criteria").hidden, document.activeElement === q],
+              [true, true],
+            );
+            keyOn(q, "ArrowDown");
+            keyOn(q, "Enter");
+            check("keyboard drills into values", get("#criteria .highlight").dataset.a, "set:days:30");
+            hit("set:days:45");
+            hit("set:days:90");
+            check(
+              "deferred multi-value edit",
+              [all("#criteria .value[aria-selected=true]").length, all("tr[data-go]").length],
+              [2, 12],
+            );
+            keyOn(q, "Escape");
+            check(
+              "escape removes draft, preserves criteria picker",
+              [all(".chip").length, get("#criteria").hidden],
+              [0, false],
+            );
+            hit("filter:days");
+            hit("set:days:90");
+            click(".query");
+            check("chip label", get(".chip span+span").textContent, "90 jours");
+            hit("filter:days");
+            hit("operator:not");
+            click(".query");
+            check("negative criterion", get(".paging").textContent.trim(), "1–12 sur 13");
+            hit("filter:days");
+            hit("operator:is");
+            click(".query");
+            hit("sort");
+            hit("column:recent");
+            check("hide sorted column", all("th [data-a='by:recent']").length, 0);
+            hit("column:recent");
+            keyOn(get(action("move:state")), "ArrowUp");
+            check("column order", all("th button")[1].dataset.a, "by:state");
+            keyOn(get(action("move:state")), "ArrowDown");
+            keyOn(get(action("move:state")), "Escape");
+            fits("filtered");
+            check(
+              "90 days",
+              all("tr[data-go]").map((el) => el.dataset.go),
+              ["mandate:1046", "mandate:1041", "mandate:1037"],
+            );
+            hit("by:recent");
+            check("sort reversed", get("tr[data-go]").dataset.go, "mandate:1037");
+            enter("#q", "absent");
+            check("no match", get("#results .empty h2").textContent, "Aucun mandat trouvé");
+            hit("reset");
+            enter("#q", "alize");
+            check("company with history", all("tr[data-go]").length, 3);
+            hit("go:mandate:1048");
+            fits("detail");
+            check("back visible", get(action("back")).offsetWidth > 0, true);
+            check("past and future payments separate", all(".card table").length, 2);
+            check(
+              "paid order only",
+              all(".card:first-child tbody tr").map((el) => el.dataset.go),
+              ["order:2316"],
+            );
+            hit("go:order:2316");
+            check("payment points back", get(action("go:mandate:1048")).textContent, "MD-1048");
+            hit("back");
+            hit("go:company:0");
+            check("company rolls up both clients", all('table[aria-label="Mandats"] tbody tr').length, 3);
+            hit("go:customer:0");
+            check("client scope", all('table[aria-label="Mandats"] tbody tr').length, 2);
+            nav("list");
+            hit("go:create");
+            fits("new mandate");
+            hit("send");
+            check("missing recipient", get("[name=person]").getAttribute("aria-invalid"), "true");
+            set("days", "90");
+            check("dirty", get("#savebar").hidden, false);
+            hit("save");
+            await settle();
+            check("saved without a recipient", get("tr[data-go]").textContent.includes("Sans client"), true);
+            hit("go:mandate:1049");
+            check("draft keeps terms", get("[name=days]").value, "90");
+            set("person", "13");
+            hit("send");
+            check("delivery preview", get("dialog").innerText.includes("paul.martin@example.com"), true);
+            hit("cancel");
+            check("preview cancelled", get("[name=person]").value, "13");
+            hit("send");
+            hit("confirmSend:");
+            check("awaits signature", get(".title .badge").textContent, "À signer");
+            hit("remind:1049");
+            hit("confirmSend:1049");
+            check("no second reminder", get(action("remind:1049")).disabled, true);
+            hit("sign:1049");
+            check("signature does not pay an order", get(".empty h2").textContent, "Aucune commande réglée");
+            nav("partners");
+            hit("go:partner:1");
+            hit("save");
+            check("account required", get("#error").hidden, false);
+            set("account", "Rivage · Europe");
+            hit("save");
+            await settle();
+            check("connected account", get(".title .badge").textContent, "Connecté");
+            nav("list");
+            hit("import");
+            hit("import:0");
+            check("duplicate and missing contact blocked", all("[name=import]:disabled").length, 2);
+            click('[name=import][value="0"]');
+            hit("confirmImport");
+            check("only selected imports", all(".metrics b")[0].textContent, "19");
+            hit("import");
+            hit("import:0");
+            check("repeat import", all("[name=import]:checked").length, 1);
+            hit("cancel");
+            nav("settings");
+            fits("settings");
+            if (index !== 3) {
+              const card = get(".pref-group .card").getBoundingClientRect();
+              check(
+                "settings column",
+                [card.x, card.width].map(Math.round),
+                [
+                  [468, 784],
+                  [332, 436],
+                  [32, 326],
+                ][index],
+              );
+              if (index !== 2) {
+                enter("#option-search input", "notifi");
+                press(get("#option-search input"), "Enter");
+                check("search jumps to field", document.activeElement?.name, "copy");
+              }
+            }
+            const toggle = get('[role="switch"]');
+            check("switch size", [toggle.offsetWidth, toggle.offsetHeight], [32, 16]);
+            toggle.click();
+            press(document, "Escape");
+            check("edits remain", [toggle.checked, get("#savebar").hidden, get("dialog").open], [false, false, false]);
+            toggle.click();
+            check("unchanged", get("#savebar").hidden, true);
+            set("days", "45");
+            click("#host " + action("go:partners"));
+            check("guard opens", get("dialog").open, true);
+            hit("cancel");
+            check("keep editing", get("[name=days]").value, "45");
+            hit("outage");
+            hit("save");
+            await settle();
+            check(
+              "failed save keeps edits",
+              [get("#error").hidden, get("[name=days]").value, get("#savebar").hidden],
+              [false, "45", false],
+            );
+            if (index === 3) hit("save");
+            else press(document, "s", { ctrlKey: true });
+            await settle();
+            check("retry", get("#savebar").hidden, true);
+            set("days", "90");
+            click("#host " + action("go:partners"));
+            hit("leave");
+            nav("list");
+            hit("go:create");
+            check("new default after discard", get("[name=days]").value, "45");
+            hit("back");
+            hit("views");
+            hit("view:draft");
+            hit("go:mandate:1045");
+            check("old draft unaffected", get("[name=days]").value, "30");
+            set("days", "45");
+            hit("save");
+            await settle();
+            hit("go:create");
+            hit("save");
+            await settle();
+            check("unique after editing an older draft", get("tr[data-go]").dataset.go, "mandate:1052");
+            parent.postMessage({ checks, failures }, "*");
+            return;
+          }
+          if (index === 3) {
+            check("embedded host width", get("body").getBoundingClientRect().left, 0);
+            check("no duplicate navigation", get("admin-frame"), null);
+            check(
+              "no intercepted shortcuts",
+              document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, cancelable: true })),
+              true,
+            );
+            click(page === "products" ? "[data-probe=export]" : "#custom");
+            check("local modal", get("dialog").open, true);
+            await closeWith(page === "products" ? "#cancel" : "footer button");
+            if (page === "products") {
+              enter("#query", "linen");
+              click("#save");
+              enter("#name", "Linen only");
+              click("#view-form .primary");
+              check("toast via host", window.bridgeCalls, ["View saved for this session"]);
+            } else {
+              click("#custom");
+              enter("[name=item]", "Test");
+              await closeWith("footer .primary");
+              enter("#lines input", "2");
+              check(
+                "single host bar",
+                [all("ui-save-bar").length, get("#discard").hidden, get("#save-draft").hidden, window.bridgeCalls],
+                [1, true, true, ["show draft-actions"]],
+              );
+              check("local actions invisible", [get("#discard").offsetWidth, get("#save-draft").offsetWidth], [0, 0]);
+              click("ui-save-bar [variant=primary]");
+              check("host save", window.bridgeCalls, [
+                "show draft-actions",
+                "hide draft-actions",
+                "Draft saved for this session",
+              ]);
+              enter("#lines input", "3");
+              click("ui-save-bar button:last-child");
+              check(
+                "host discard restores saved value",
+                [get("#lines input").value, window.bridgeCalls.slice(3)],
+                ["2", ["show draft-actions", "hide draft-actions"]],
+              );
+            }
+            parent.postMessage({ checks, failures }, "*");
+            return;
+          }
+          get("admin-frame").setAttribute("reduced", "");
+          const root = get("admin-frame").shadowRoot;
+          const host = (selector) => root.querySelector(selector);
+          const rect = (element) => {
+            const { x, y, width, height } = element.getBoundingClientRect();
+            return [x, y, width, height].map(Math.round);
+          };
+          const press = (node, key, modifiers = {}) =>
+            node.dispatchEvent(
+              new KeyboardEvent("keydown", { key, bubbles: true, composed: true, cancelable: true, ...modifiers }),
+            );
+          const openCommands = () => press(document, "k", { ctrlKey: true });
+          const rail = host("nav");
+          const current = page === "products" ? "products" : "orders";
+          check("navigation target", host("#rail>button:is([aria-current],[data-open])").dataset.key, current);
+          check(
+            "navigation location",
+            host(".sub button[aria-current]")?.dataset.key ?? host("#rail>button[aria-current]").dataset.key,
+            page,
+          );
+          if (index === 2) {
+            check("bottom tabs", rect(host("#dock")), [76, 768, 227, 56]);
+            check("global search", rect(host("#bottom button")), [12, 768, 56, 56]);
+            const menu = host('[data-key="menu"]');
+            menu.click();
+            check("drawer open", [menu.ariaExpanded, get("main").inert, rail.offsetWidth], ["true", true, 347]);
+            check("drawer tap targets", rect(host("#rail>button")), [12, 126, 309, 44]);
+            check("drawer search", rect(host("#search")), [12, 72, 319, 44]);
+            press(document, "Escape");
+            check(
+              "drawer closes",
+              [menu.ariaExpanded, get("main").inert, root.activeElement === menu],
+              ["false", false, true],
+            );
+          } else {
+            check("rail and search", [rail.offsetWidth, rect(host("#search"))], [220, [14, 58, 192, 29]]);
+            check("top bar and fold", rect(host("#collapse")), [180, 17, 32, 30]);
+            host("#collapse").click();
+            check("folded rail", [rail.offsetWidth, rect(host("#rail>button"))], [60, [14, 100, 32, 30]]);
+            const product = host('#rail>[data-key="products"]');
+            product.dispatchEvent(new MouseEvent("mouseenter"));
+            check(
+              "flyout contents",
+              [host("#fly").hidden, host("#fly .sub").lastChild.textContent],
+              [false, "Gift cards"],
+            );
+            press(document, "Escape");
+            check("flyout focus", [host("#fly").hidden, root.activeElement === product], [true, true]);
+            host("#collapse").click();
+            check("restore", rail.offsetWidth, 220);
+          }
+          openCommands();
+          check("search is modal", [host("#commands").open, root.activeElement === host("input")], [true, true]);
+          if (index === 2) {
+            check("mobile search", rect(host("#commands")), [0, 0, 390, 844]);
+            check("mobile input", rect(host("input")), [57, 23, 252, 20]);
+            check("close search", rect(host("#exit")), [330, 11, 44, 44]);
+            check(
+              "mobile hides scopes and footer",
+              [host("#scopes").offsetHeight, host("#commands small").offsetHeight],
+              [0, 0],
+            );
+            host("#exit").click();
+            check("mobile close button", host("#commands").open, false);
+            openCommands();
+          } else {
+            const x = (innerWidth - 648) / 2,
+              y = (innerHeight - 480) / 2;
+            check("search geometry", rect(host("#commands")), [x, y, 648, 480]);
+            check("search input", rect(host("input")), [x + 40, y + 22, 568, 20]);
+            check("category strip", rect(host("#scopes")), [x, y + 73, 648, 28]);
+            check("search footer", rect(host("#commands small")), [x, y + 431, 648, 49]);
+            check(
+              "search categories",
+              Array.from(root.querySelectorAll("#scopes button"), (b) => b.textContent),
+              ["Apps", "Customers", "Orders", "Products", "Sales channels"],
+            );
+            host("#scopes button").click();
+            check(
+              "empty search category",
+              [host("#results").childElementCount, host("#results").dataset.empty],
+              [0, "No results"],
+            );
+            check("inline scope", [host("#scopes").offsetHeight, host("#scope").textContent], [0, "Apps"]);
+            press(host("input"), "Backspace");
+            check("remove empty scope", [host("#scope").hidden, host("#scopes").hidden], [true, false]);
+            host("#scopes button:nth-child(3)").click();
+            check("scoped results", host("#results").textContent, "Create order");
+            host("input").value = "order";
+            press(host("input"), "Backspace");
+            check("editing preserves scope", host("#scope").hidden, false);
+            host("#scope").click();
+            check(
+              "removing scope preserves text",
+              [host("input").value, root.activeElement === host("input")],
+              ["order", true],
+            );
+          }
+          host("input").value = "order";
+          host("input").dispatchEvent(new Event("input"));
+          check("search destinations", host("#results").textContent, "Create order");
+          press(document, "Escape");
+          check("search closed", host("#commands").open, false);
+
+          if (page === "products") {
+            box("#metrics", [
+              [236, 57, 1180, 74],
+              [236, 57, 560, 74],
+              [16, 53, 359, 151],
+            ]);
+            box("#bar", [
+              [236, 147, 1180, 36],
+              [236, 147, 560, 36],
+              [16, 220, 359, 44],
+            ]);
+            box("#head", [
+              [236, 195, 1180, 31],
+              [236, 195, 560, 31],
+              [16, 276, 359, 31],
+            ]);
+            box("#rows .grid", [
+              [236, 227, 1180, 52],
+              [236, 227, 1052, 52],
+              [16, 308, 1052, 52],
+            ]);
+            check(
+              "column widths",
+              all("[role=columnheader]")
+                .filter((el) => !el.hidden)
+                .map((el) => el.offsetWidth),
+              index === 0
+                ? [36, 48, 211, 106, 162, 106, 106, 106, 106, 151, 44]
+                : [36, 48, 200, 74, 162, 72, 83, 80, 102, 151, 44],
+            );
+            function openExport() {
+              if (index === 2) click("[data-probe=actions]");
+              click("[data-probe=export]");
+            }
+            for (const query of ["", "linen"]) {
+              if (query) all("#rows input:checked").forEach((el) => el.click());
+              enter("#query", query);
+              for (const count of [0, 2]) {
+                if (count)
+                  all("#rows .grid:not([hidden]) input")
+                    .slice(0, 2)
+                    .forEach((el) => el.click());
+                openExport();
+                check("scope defaults", get("input[name=scope]:checked").value, "Current page");
+                check(
+                  "scope availability",
+                  all("input[name=scope]").map((el) => el.disabled),
+                  [false, false, !count, !query],
+                );
+                check("format", get("input[name=format]:checked").value, "Spreadsheet CSV");
+                if (query)
+                  check(
+                    "matches",
+                    get("#matching").nextElementSibling.textContent.includes("16 products matching your search"),
+                    true,
+                  );
+                if (count) click("#selected");
+                if (!count && !query) {
+                  box("dialog", [
+                    [410, 226, 620, 448],
+                    [100, 366, 620, 448],
+                    [0, 300, 390, 544],
+                  ]);
+                  if (index === 2) {
+                    box("#cancel", [, , [16, 800, 358, 28]]);
+                    box("footer .primary", [, , [16, 764, 358, 28]]);
+                  } else {
+                    const [cancel, primary] = ["#cancel", "footer .primary"].map((selector) => {
+                      const button = get(selector);
+                      const label = document.createRange();
+                      label.selectNode([...button.childNodes].findLast((node) => node.nodeType === Node.TEXT_NODE));
+                      const { left, right, y, width, height } = button.getBoundingClientRect();
+                      return { left, right, y, height, withoutLabel: width - label.getBoundingClientRect().width };
+                    });
+                    check(
+                      "export actions around their labels",
+                      [
+                        [primary.left - cancel.right, cancel.y, cancel.withoutLabel, cancel.height],
+                        [primary.right, primary.y, primary.withoutLabel, primary.height],
+                      ].map((values) => values.map(Math.round)),
+                      [
+                        [8, index ? 770 : 630, 24, 28],
+                        [index ? 704 : 1014, index ? 770 : 630, 40, 28],
+                      ],
+                    );
+                  }
+                  check(
+                    "choices",
+                    all("fieldset label").map((el) => [Math.round(el.getBoundingClientRect().y), el.offsetHeight]),
+                    [
+                      [370, 398, 426, 454, 522, 550],
+                      [510, 538, 566, 594, 662, 690],
+                      [484, 512, 540, 568, 636, 684],
+                    ][index].map((y, i) => [y, index === 2 && i === 4 ? 48 : 28]),
+                  );
+                }
+                await closeWith("#cancel");
+                check("focus", document.activeElement.dataset.probe, index === 2 ? "actions" : "export");
+                check("surviving selection", all("#rows input:checked").length, count);
+                check("surviving query", get("#query").value, query);
+              }
+            }
+            function scopes() {
+              return all("input[name=scope]").map((el) => (el.disabled ? "off" : el.checked ? "default" : "on"));
+            }
+            enter("#query", "cotton");
+            box("#count", [
+              [270, 199, 90, 24],
+              [270, 199, 90, 24],
+              [50, 280, 90, 24],
+            ]);
+            box("#bulk-actions", [
+              [519, 199, 24, 24],
+              [519, 199, 24, 24],
+              [144, 280, 24, 24],
+            ]);
+            box("#only", [
+              [1257, 203, 32, 16],
+              [637, 203, 32, 16],
+              [216, 284, 32, 16],
+            ]);
+            check(
+              "hidden checks",
+              [get("#count").textContent.trim(), get("#master").checked, get("#master").indeterminate],
+              ["2 selected", false, false],
+            );
+            click("#master");
+            check("add current page", all("#rows input:checked").length, 3);
+            click("#master");
+            check("uncheck only current page", all("#rows input:checked").length, 2);
+            click("#only");
+            box("#count", [
+              [270, 199, 142, 24],
+              [270, 199, 142, 24],
+              [50, 280, 142, 24],
+            ]);
+            box("#bulk-actions", [
+              [571, 199, 24, 24],
+              [571, 199, 24, 24],
+              [196, 280, 24, 24],
+            ]);
+            box("#only", [
+              [1257, 203, 32, 16],
+              [637, 203, 32, 16],
+              [227, 284, 32, 16],
+            ]);
+            check("project selection", all("#rows .grid:not([hidden]) input:checked").length, 2);
+            openExport();
+            check(
+              "selection and query remain independent",
+              [get("#selected"), get("#matching")].map((el) => el.nextElementSibling.textContent),
+              ["Selected: 2 products", "1 product matching your search"],
+            );
+            await closeWith("#cancel");
+            click("#only");
+            if (index === 2) {
+              click("#save-actions");
+              click("#reset-mobile");
+            } else click("#reset");
+            check("reset preserves selection", all("#rows input:checked").length, 2);
+            enter("#query", "absent-47");
+            check("no matches", get("#empty").hidden, false);
+            openExport();
+            check("empty page with hidden selection", scopes(), ["off", "default", "on", "off"]);
+            await closeWith("#cancel");
+            click("#clear");
+            check("restore list", get("#table").hidden, false);
+            check("reveal selected", all("#rows .grid:not([hidden]) input:checked").length, 2);
+            all("#rows input:checked").forEach((el) => el.click());
+            enter("#query", "absent-47");
+            openExport();
+            check("empty page without selection", scopes(), ["off", "default", "off", "off"]);
+            await closeWith("#cancel");
+            click("#clear");
+            openExport();
+            check("recover current page", scopes(), ["default", "on", "off", "off"]);
+            await closeWith("#cancel");
+            const options = () => all("#filters button");
+            const choose = (name) => {
+              const item = options().find((b) => b.textContent.startsWith(name));
+              if (!item) throw Error("Missing option " + name);
+              item.click();
+            };
+            const visibleRows = () => all("#rows .grid:not([hidden])");
+            const first = () => visibleRows()[0].querySelector("strong").textContent;
+            const outside = () => get("main").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+            const escape = () => press(document, "Escape");
+            const query = get("#query");
+            click("#query");
+            check(
+              "filter root",
+              [
+                get("#filters").offsetWidth,
+                options()
+                  .slice(0, 3)
+                  .map((b) => b.firstChild.textContent),
+              ],
+              [index === 2 ? 268 : 316, ["Vendor", "Tag", "Status"]],
+            );
+            if (index === 0) {
+              check(
+                "toolbar slots",
+                ["#view", "#conditions", "#display"].map((s) => rect(get(s))),
+                [
+                  [240, 151, 51, 28],
+                  [315, 151, 1065, 28],
+                  [1384, 151, 28, 28],
+                ],
+              );
+              check("criteria anchor", rect(get("#filters")), [319, 185, 316, 292]);
+            }
+            if (index === 2) {
+              check(
+                "compact toolbar slots",
+                ["#view", "#conditions", "#display"].map((s) => rect(get(s))),
+                [
+                  [20, 228, 51, 28],
+                  [97, 222, 240, 40],
+                  [343, 228, 28, 28],
+                ],
+              );
+              check("compact criteria anchor", rect(get("#filters")), [75, 262, 268, 292]);
+            }
+            check(
+              "scrollable criteria",
+              [options().length, get("#filters").offsetHeight, get("#filters").scrollHeight],
+              [18, 292, index === 2 ? 656 : 512],
+            );
+            choose("Status");
+            if (index === 0) {
+              const [left, ...size] = rect(get("#filters"));
+              const operatorEnd = Math.round(get("#chips .editing").firstChild.getBoundingClientRect().right);
+              check("anchored to operator", [left - operatorEnd, ...size], [0, 186, 200, 185]);
+            }
+            check("status panel", get("#filters").offsetWidth, index === 2 ? 268 : 200);
+            check("first value highlighted", query.getAttribute("aria-activedescendant"), options()[0].id);
+            press(query, "ArrowDown");
+            check("next value highlighted", query.getAttribute("aria-activedescendant"), options()[1].id);
+            press(query, "ArrowUp");
+            press(query, "Enter");
+            choose("Draft");
+            check(
+              "pending values",
+              [get(".chip em").textContent, document.activeElement === query, visibleRows().length],
+              ["Active, Draft", true, 17],
+            );
+            escape();
+            check(
+              "escape rolls back unchecked draft",
+              [get(".chip"), query.ariaExpanded, visibleRows().length],
+              [null, "true", 17],
+            );
+            escape();
+            check("escape closes criteria", query.ariaExpanded, "false");
+            click("#query");
+            choose("Status");
+            choose("Active");
+            choose("Draft");
+            outside();
+            check("click away commits OR", visibleRows().length, 16);
+            click("#add-filter");
+            choose("Vendor");
+            choose("Fallow");
+            outside();
+            check(
+              "AND across fields",
+              visibleRows().map((r) => r.querySelector("strong").textContent),
+              [
+                "Apricot linen dinner napkins, set of four",
+                "Cedar striped linen cushion cover",
+                "Fern linen runner",
+                "Poppy linen runner",
+              ],
+            );
+            click(".chip button");
+            choose("Is not");
+            outside();
+            check("negated group", first(), "Flax linen napkins");
+            click('[aria-label="Remove Vendor"]');
+            check("independent removal", [all(".chip").length, visibleRows().length], [1, 1]);
+            if (index === 2) {
+              click("#save-actions");
+              click("#reset-mobile");
+            } else click("#reset");
+            click("#display");
+            if (index === 0 || index === 2)
+              check(
+                "display popover",
+                rect(get("#display-menu")),
+                index === 0 ? [1136, 183, 276, 395] : [95, 260, 276, 85],
+              );
+            check("display width", get("#display-menu").offsetWidth, 276);
+            check("columns adapt", !!get("#customize").offsetHeight, index !== 2);
+            check(
+              "created sorts without header",
+              [get("#sort-key").textContent, all("#head [data-active]").length],
+              ["Created", 0],
+            );
+            click("#sort-key");
+            if (index === 0) {
+              check("sort trigger", rect(get("#sort-key")), [1330, 191, 76, 24]);
+              check("sort panel", rect(get("#order")), [1264, 219, 142, 269]);
+            }
+            check(
+              "nested direction",
+              all("#order [aria-checked=true]").map((el) => el.textContent),
+              ["Created", "Newest first"],
+            );
+            escape();
+            check(
+              "close only child",
+              [get("#order").hidden, get("#display-menu").matches(":popover-open"), document.activeElement.id],
+              [true, true, "sort-key"],
+            );
+            click("#sort-key");
+            click("#order button:first-child");
+            check(
+              "menu sorts descending",
+              [first(), get("[data-sort='0']").parentElement.ariaSort],
+              ["Willow cotton blanket", "descending"],
+            );
+            click("#archived");
+            check("hidden archived", visibleRows().length, 16);
+            if (index !== 2) {
+              const price = "#column-options [data-column='7']";
+              click(price + " button:last-child");
+              check(
+                "price visible",
+                [
+                  get("#head [data-column='7']").hidden,
+                  visibleRows()[0].querySelector("[data-column='7']").textContent,
+                ],
+                [false, "$46.00"],
+              );
+              press(get(price + " .handle"), "ArrowUp", { altKey: true });
+              check(
+                "shared column order",
+                [get("#head [data-column='7']"), visibleRows()[0].querySelector("[data-column='7']")].map(
+                  (c) => c.nextElementSibling.dataset.column,
+                ),
+                ["6", "6"],
+              );
+            }
+            escape();
+            if (index === 2) {
+              click("#save-actions");
+              click("#save-mobile");
+            } else click("#save");
+            if (index === 0) check("compact save dialog", rect(get("#save-view")), [410, 360, 620, 180]);
+            check(
+              "name ready for typing",
+              [document.activeElement === get("#name"), get("#name").maxLength],
+              [true, 40],
+            );
+            check("save blank", get("#view-form .primary").disabled, true);
+            enter("#name", "All");
+            check("name conflict", get("#view-form .primary").disabled, true);
+            enter("#name", "My view");
+            click("#view-form .primary");
+            check("save view", [get("#view").textContent, get("#reset").hidden], ["My view", true]);
+            click("[data-sort='0']");
+            check(
+              "header reverses",
+              [first(), get("#reset").hidden],
+              ["Apricot linen dinner napkins, set of four", false],
+            );
+            if (index === 2) {
+              click("#save-actions");
+              click("#reset-mobile");
+            } else click("#reset");
+            check("reset to saved state", [first(), visibleRows().length], ["Willow cotton blanket", 16]);
+            click("#view");
+            click("#views button");
+            check(
+              "all resets state",
+              [first(), visibleRows().length, get("#head [data-column='7']").hidden],
+              ["Apricot linen dinner napkins, set of four", 17, true],
+            );
+            enter("#query", "linen");
+            click("#query");
+            choose("Vendor");
+            enter("#query", "fall");
+            check("search scoped to values", options().length, 3);
+            choose("Fallow");
+            outside();
+            check("restore text after criterion", [query.value, visibleRows().length], ["linen", 5]);
+            click(".chip button");
+            choose("Is not");
+            escape();
+            escape();
+            check(
+              "cancel editing existing value",
+              [query.value, visibleRows().length, get(".chip em").textContent],
+              ["linen", 5, "Fallow"],
+            );
+            click("#clear-query");
+            click("#query");
+            openCommands();
+            check(
+              "global search replaces filter",
+              [get("#filters").matches(":popover-open"), host("#commands").open],
+              [false, true],
+            );
+            escape();
+            openExport();
+            openCommands();
+            check("host respects modal", [get("dialog").open, host("#commands").open], [true, false]);
+            await closeWith("#cancel");
+          } else {
+            box(".lookup", [
+              [1084, 98, 280, 32],
+              [252, 585, 516, 32],
+              [48, 155, 283, 32],
+            ]);
+            box(".products", [
+              [276, 165, 760, 60],
+              [252, 165, 516, 60],
+              [32, 275, 315, 96],
+            ]);
+            box("#custom", [
+              [647, 181, 111, 28],
+              [501, 181, 111, 28],
+              [48, 327, 283, 28],
+            ]);
+            box(".payment", [
+              [276, 297, 760, 220],
+              [252, 297, 516, 238],
+              [32, 443, 315, 369],
+            ]);
+            click("#custom");
+            box("dialog", [
+              [410, 274, 620, 352],
+              [100, 414, 620, 352],
+              [11, 146, 358, 552],
+            ]);
+            box("[name=item]", [
+              [430, 364, 274, 30],
+              [120, 504, 274, 30],
+              [31, 236, 318, 30],
+            ]);
+            box("footer .primary", [
+              [940, 582, 74, 28],
+              [630, 722, 74, 28],
+              [279, 654, 74, 28],
+            ]);
+            check(
+              "initial state",
+              [
+                get("footer .primary").disabled,
+                get("[name=tax]").checked,
+                get("[name=physical]").checked,
+                get("#qty").value,
+              ],
+              [true, true, true, "1"],
+            );
+            enter("[name=item]", "Sample");
+            check("name alone", get("footer .primary").disabled, false);
+            click("[name=physical]");
+            box("dialog", [
+              [410, 323, 620, 254],
+              [100, 463, 620, 254],
+              [11, 223, 358, 398],
+            ]);
+            check("weight removed", get("[name=weight]").getClientRects().length, 0);
+            await closeWith("footer button");
+            check("cancel", [document.activeElement.id, get("#lines").childElementCount], ["custom", 0]);
+            click("#custom");
+            check("reset", [get("[name=item]").value, get("[name=physical]").checked], ["", true]);
+            enter("[name=item]", "Sample");
+            enter("#price", "9.95");
+            click('[aria-label="Increase quantity"]');
+            await closeWith("footer .primary");
+            check("added", [get("#lines input").value, get("output").value], ["2", "$19.90 USD"]);
+            enter("#lines input", "3");
+            check("recalculated", get("output").value, "$29.85 USD");
+            click("#lines button");
+            check("removed", [get("output").value, document.activeElement.id], ["$0.00 USD", "custom"]);
+            click("#custom");
+            enter("[name=item]", "Sample");
+            await closeWith("footer .primary");
+            const routeButton = host(index === 2 ? '#dock [data-key="products"]' : '#rail>[data-key="products"]');
+            let navigated = "";
+            document.addEventListener("admin:navigate", (e) => {
+              navigated = e.detail.href;
+              e.preventDefault();
+            });
+            routeButton.click();
+            check("unsaved navigation blocked", [host("#leave").open, navigated], [true, ""]);
+            host("#stay").click();
+            check("kept item", get("#lines").childElementCount, 1);
+            routeButton.click();
+            host("#lose").click();
+            check("intentional discard", navigated, "products.html");
+            click("#discard");
+            check("discard", [get("#lines").childElementCount, get("#discard").disabled], [0, true]);
+          }
+        } catch (error) {
+          failures.push(error.message);
+        }
+        parent.postMessage({ checks, failures }, "*");
+      }
+      const list = document.querySelector("ul");
+      const cases = new Map();
+      function run(page, source, index, width, height) {
+        const frame = document.createElement("iframe");
+        frame.sandbox = "allow-scripts allow-forms";
+        frame.tabIndex = -1;
+        frame.setAttribute("aria-hidden", "true");
+        frame.width = width;
+        frame.height = height;
+        const row = list.appendChild(document.createElement("li"));
+        if (index === 3) source = source.replace("<body data-page=", "<body data-embedded data-page=");
+        const name = page + (index === 3 ? " embedded" : "") + " · " + width + " × " + height;
+        row.textContent = name + " · Running";
+        function finish(result, detail) {
+          row.dataset.result = result;
+          row.textContent = name + " · " + detail;
+          clearTimeout(timer);
+          cases.delete(frame.contentWindow);
+          frame.remove();
+        }
+        const timer = setTimeout(() => finish("fail", "No response within 30 seconds"), 30000);
+        document.body.append(frame);
+        if (frame.clientWidth !== width || frame.clientHeight !== height) {
+          finish("fail", "Frame size differs from the requested viewport");
+          return;
+        }
+        frame.srcdoc =
+          "<!doctype html><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'\">" +
+          (index === 3
+            ? "<script>window.bridgeCalls=[];window.shopify={toast:{show:t=>bridgeCalls.push(t)},saveBar:{show:id=>bridgeCalls.push('show '+id),hide:id=>bridgeCalls.push('hide '+id)}}<" +
+              "/script>"
+            : "") +
+          source
+            .replace(/<!doctype html>/i, "")
+            .replace('<script src="admin-type.js"><' + "/script>", "")
+            .replace(
+              '<script src="admin-shell.js"><' + "/script>",
+              () => "<script>(" + mountAdmin.toString() + ")()<" + "/script>",
+            ) +
+          "<style id=no-motion>*,*::before,*::after,dialog::backdrop{transition:none!important;animation:none!important}</style><script>(" +
+          inspect.toString() +
+          ')("' +
+          page +
+          '",' +
+          index +
+          ")<" +
+          "/script>";
+        cases.set(frame.contentWindow, ({ checks, failures }) => {
+          if (!Array.isArray(failures) || !Number.isInteger(checks)) return;
+          finish(failures.length ? "fail" : "pass", failures.length ? failures.join("\n") : checks + " checks passed");
+        });
+      }
+      window.addEventListener("message", (event) => cases.get(event.source)?.(event.data));
+      async function verify(files) {
+        if (cases.size) return;
+        list.replaceChildren();
+        for (const file of files) {
+          if (!["draft.html", "products.html", "terms.html"].includes(file.name)) continue;
+          const source = await file.text();
+          [
+            [1440, 900],
+            [820, 1180],
+            [390, 844],
+            [820, 1180],
+            ...(file.name === "terms.html" ? [800, 799, 768, 767, 520, 440].map((w) => [w, 860]) : []),
+          ].forEach(([w, h], i) => run(file.name.split(".")[0], source, i, w, h));
+        }
+        if (!list.children.length)
+          list.appendChild(document.createElement("li")).textContent =
+            "Choose draft.html, products.html or terms.html.";
+      }
+      document.querySelector("input").onchange = async (event) => {
+        const input = event.target;
+        await verify([...input.files]);
+        input.value = "";
+      };
+    </script>
+  </body>
+</html>

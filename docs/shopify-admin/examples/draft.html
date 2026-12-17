@@ -1,0 +1,1485 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Create order · Local example</title>
+    <script src="admin-type.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      :root {
+        --ink: #101010;
+        --muted: #4a4a4a;
+        --quiet: #a6a6a6;
+        --line: #f2f2f2;
+        --soft: #f7f7f7;
+        --ease: cubic-bezier(0.2, 0.8, 0, 1);
+        --pop: cubic-bezier(0.19, 0.91, 0.38, 1);
+        --rail: 220px;
+        --edge: 0 0 0 1px #00000012, 0 2px 20px #00000008, 0 5px 20px #00000008, 0 8px 60px #00000008;
+        --card: 0 0 2px #0000003d, 0 2px 12px #00000005, 0 4px 16px #00000005, 0 4px 48px #00000005;
+        --field: 0 2px 3px -1px #0000000a, 0 3px 4px -1.5px #0000000a, 0 0 0 1px #00000021;
+        --focus:
+          0 2px 3px -1px #0000000a, 0 3px 4px -1.5px #0000000a, 0 4px 5px -2px #0000000a, 0 0 0 1px #5083f0,
+          0 0 0 3px #3573f60f, 0 4px 20px 2px #3573f60f, inset 0 0 8px 1px #3573f60d;
+        --modal:
+          0 2px 3px -1px #0000000f, 0 4px 6px -2px #0000000f, 0 8px 12px -4px #0000000f, 0 16px 24px -6px #0000000f,
+          0 32px 48px -8px #0000000f, 0 0 0 1px #00000014;
+        --primary-image:
+          radial-gradient(50% 50% at 50% 0%, #fff3, #fff0),
+          radial-gradient(49.6% 37.1% at 50.4% 101.6%, #ffffff26, #fff0 66.5%);
+        --primary-shadow:
+          0 1px 0.5px -0.5px #00000021, 0 1px 2px -0.5px #00000021, 0 4px 6px -2px #00000021,
+          0 2px 3px -1.5px #00000021, inset 0 0 4px 1px #101010, inset 0 0 4px 2px #ffffff1a,
+          inset 0 0 12px -6px #ffffffbf;
+        --chevrons: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.75 5.75 8 3.25l3.25 2.5M4.75 10.5 8 13l3.25-2.5' fill='none' stroke='%23707070' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.25 7 10.75l4.5-5.5' fill='none' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        font:
+          13px/20px var(--admin-type, system-ui),
+          sans-serif;
+        letter-spacing: -0.13px;
+        color: var(--ink);
+        background: #f0f0f0;
+      }
+      .card,
+      .customer,
+      .lookup,
+      .field,
+      .steps button,
+      input:not([type="checkbox"]),
+      select,
+      dialog,
+      .tip {
+        corner-shape: superellipse(1.333);
+      }
+      body {
+        margin: 4px 4px 4px var(--rail);
+        min-height: calc(100dvh - 8px);
+        padding: 0 32px 48px;
+        border-radius: 16px;
+        background: white;
+      }
+      @media (min-width: 768px) {
+        html:not([data-embedded]) {
+          overflow: hidden;
+        }
+        html:not([data-embedded]) body {
+          height: calc(100dvh - 8px);
+          overflow: auto;
+          scrollbar-gutter: stable;
+        }
+        html:not([data-embedded]) body::-webkit-scrollbar {
+          width: 16px;
+        }
+        html:not([data-embedded]) body::-webkit-scrollbar-thumb {
+          border: 6px solid transparent;
+          border-radius: 8px;
+          background: #a6a6a6 padding-box;
+        }
+        html:not([data-embedded]) body::after {
+          content: "";
+          position: fixed;
+          inset: auto 4px 4px calc(var(--rail) + 4px);
+          height: 96px;
+          border-radius: 0 0 20px 20px;
+          background: linear-gradient(to top, white, #0000);
+          pointer-events: none;
+          z-index: 5;
+        }
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font: 500 26px/32px var(--admin-type, system-ui);
+        letter-spacing: -0.52px;
+        margin: 8px 0 32px;
+      }
+      h2 {
+        font: 500 15px/22px var(--admin-type, system-ui);
+        letter-spacing: -0.15px;
+      }
+      svg {
+        display: block;
+        flex: none;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        letter-spacing: inherit;
+        color: inherit;
+        border: none;
+        background: none;
+        margin: 0;
+      }
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 28px;
+        padding: 4px 12px;
+        border-radius: 9999px;
+        font: 500 12px/16px var(--admin-type, system-ui);
+        letter-spacing: -0.12px;
+        white-space: nowrap;
+        cursor: pointer;
+        transition:
+          background-color 0.4s var(--ease),
+          box-shadow 0.4s var(--ease),
+          transform 0.4s var(--ease);
+      }
+      button:disabled {
+        color: var(--quiet);
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 2px solid #5083f0;
+        outline-offset: 1px;
+      }
+      .pill {
+        background: white;
+        box-shadow: var(--edge);
+      }
+      .pill:enabled:hover {
+        background: var(--soft);
+      }
+      button.primary:enabled {
+        background-color: var(--ink);
+        background-image: var(--primary-image);
+        color: white;
+        box-shadow: var(--primary-shadow);
+      }
+      button.primary:enabled:hover {
+        background-color: #0a0a0a;
+        color: #ddd;
+      }
+      button.primary:enabled:active {
+        transform: scale(0.965);
+        transition-duration: 80ms;
+        box-shadow: inset 0 1px 4px #000;
+      }
+      button.primary:disabled {
+        background: #00000021;
+        color: white;
+      }
+      .icon {
+        width: 28px;
+        padding: 4px;
+        color: #606060;
+      }
+      .icon:hover {
+        background: #00000014;
+        color: var(--muted);
+      }
+      .pill.icon {
+        color: var(--ink);
+      }
+      .bar,
+      .row,
+      .head {
+        display: flex;
+        align-items: center;
+      }
+      .bar {
+        position: sticky;
+        top: 0;
+        z-index: 4;
+        isolation: isolate;
+        gap: 8px;
+        height: 52px;
+        margin: 0 -32px;
+        padding: 0 4px 0 16px;
+      }
+      .bar::before,
+      .bar::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: white;
+        opacity: 0;
+      }
+      .bar::after {
+        inset: auto 0 0;
+        height: 1px;
+        background: #00000012;
+      }
+      @supports (animation-timeline: scroll()) {
+        .bar::before,
+        .bar::after {
+          animation: header-fill linear both;
+          animation-timeline: scroll();
+          animation-range: 0 3px;
+        }
+      }
+      @keyframes header-fill {
+        to {
+          opacity: 1;
+        }
+      }
+      html[data-scrolled] .bar::before,
+      html[data-scrolled] .bar::after {
+        opacity: 1;
+      }
+      .back {
+        width: 28px;
+        padding: 4px;
+      }
+      .crumb {
+        gap: 4px;
+        padding: 4px;
+        font: 500 13px/20px var(--admin-type, system-ui);
+        letter-spacing: -0.13px;
+        color: var(--muted);
+        transition: background-color 0.25s cubic-bezier(0.25, 0.1, 0.25, 1);
+      }
+      .crumb i {
+        display: grid;
+        place-items: center;
+        width: 20px;
+        height: 20px;
+        color: #606060;
+      }
+      .crumb:hover,
+      .crumb:hover i {
+        color: var(--ink);
+      }
+      .reveal {
+        display: flex;
+        align-items: center;
+        margin-left: -8px;
+        pointer-events: none;
+      }
+      .reveal span,
+      .reveal b {
+        opacity: 0;
+        translate: 0 8px;
+        transition:
+          opacity 0.15s var(--pop),
+          translate 0.15s var(--pop);
+      }
+      .reveal span {
+        padding: 0 4px;
+        color: var(--muted);
+      }
+      .reveal b {
+        padding-left: 4px;
+        font: 500 13px/28px var(--admin-type, system-ui);
+        letter-spacing: -0.26px;
+      }
+      .bar[data-reveal] .reveal span {
+        opacity: 0.3;
+        translate: none;
+      }
+      .bar[data-reveal] .reveal b {
+        opacity: 1;
+        translate: none;
+      }
+      .spacer {
+        flex: 1;
+      }
+      .bar [data-admin-discard]:disabled,
+      .bar [data-admin-save]:disabled {
+        display: none;
+      }
+      .row {
+        justify-content: space-between;
+        gap: 8px;
+      }
+      main {
+        max-width: 1088px;
+        margin: auto;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(256px, calc(100vw - 768px), 280px);
+        gap: 48px;
+      }
+      #work {
+        container-type: inline-size;
+      }
+      .card {
+        margin-top: 15px;
+        padding: 16px;
+        border-radius: 20px;
+        background: white;
+        box-shadow: var(--card);
+      }
+      .products {
+        margin-bottom: 35px;
+      }
+      .products:has(#lines:empty) {
+        box-shadow: none;
+        outline: 1px dashed #ddd;
+        outline-offset: -1px;
+      }
+      #lines:not(:empty) {
+        margin-bottom: 16px;
+      }
+      .line {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 72px auto 28px;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      .line > div {
+        font-weight: 500;
+      }
+      .line small {
+        display: block;
+        color: var(--muted);
+        font: 400 12px/18px var(--admin-type, system-ui);
+        letter-spacing: -0.06px;
+      }
+      .actions {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+      }
+      .actions button {
+        gap: 2px;
+        padding: 4px 12px 4px 6px;
+        background: #ebebeb;
+        color: var(--ink);
+      }
+      .actions button:hover {
+        background: #ddd;
+      }
+      .actions svg {
+        margin: 0 2px;
+      }
+      @media (min-width: 768px) {
+        .actions .pick {
+          width: 84.25px;
+        }
+        #custom {
+          width: 111px;
+        }
+      }
+      .mobile,
+      .title {
+        display: none;
+      }
+      .sums {
+        display: grid;
+        gap: 8px;
+        padding-bottom: 16px;
+      }
+      .sum {
+        display: grid;
+        grid-template-columns: 30% minmax(0, 1fr) auto;
+        column-gap: 12px;
+        align-items: start;
+      }
+      .sum .note,
+      .sum .amount {
+        color: var(--muted);
+      }
+      .sum .amount {
+        text-align: end;
+        font-variant-numeric: tabular-nums;
+      }
+      .sum.total {
+        font-weight: 600;
+      }
+      .sum.total .amount {
+        color: var(--ink);
+      }
+      .sum .label button {
+        min-height: 20px;
+        margin: 0 -2px;
+        padding: 0 2px;
+        font: 400 13px/20px var(--admin-type, system-ui);
+        letter-spacing: -0.13px;
+        white-space: normal;
+        text-align: start;
+        vertical-align: top;
+      }
+      .sum.adjust .label button {
+        margin-top: 1.45px;
+      }
+      @media (min-width: 490px) {
+        @container (width < 522px) {
+          .sum.adjust .label .wraps {
+            margin-top: 0;
+          }
+        }
+      }
+      .sum.tax .label {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+      }
+      .sum .label .info {
+        margin: 0;
+        width: 20px;
+        min-height: 20px;
+        padding: 0;
+        color: #606060;
+      }
+      .info:hover {
+        color: var(--muted);
+      }
+      .payment {
+        overflow: clip;
+      }
+      .payment > p {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 0 -16px -16px;
+        padding: 16px;
+        border-top: 1px solid #ddd;
+        background: var(--soft);
+      }
+      .payment > p button {
+        background: #ebebeb;
+        color: var(--ink);
+      }
+      aside {
+        align-self: start;
+        margin-top: -6px;
+        padding-top: 6px;
+      }
+      aside > section + section {
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+      }
+      .head h2 {
+        font: 500 13px/20px var(--admin-type, system-ui);
+        letter-spacing: -0.13px;
+      }
+      .head {
+        justify-content: space-between;
+        min-height: 28px;
+      }
+      .lookup {
+        justify-content: space-between;
+        width: 100%;
+        min-height: 32px;
+        margin-top: 12px;
+        padding: 6px 8px 6px 10px;
+        border-radius: 12px;
+        font: 400 13px/20px var(--admin-type, system-ui);
+        letter-spacing: -0.13px;
+        color: var(--muted);
+        background: white;
+        box-shadow: var(--field);
+        transition: none;
+      }
+      .lookup svg {
+        margin: 2px;
+        color: #606060;
+      }
+      .lookup:hover {
+        background: var(--soft);
+      }
+      .lookup:hover svg {
+        color: #0a0a0a;
+      }
+      .market button.chip {
+        gap: 4px;
+        min-height: 24px;
+        margin: 8px 0;
+        padding: 2px 8px 2px 4px;
+        border-radius: 8px;
+        font: 400 12px/18px var(--admin-type, system-ui);
+        letter-spacing: -0.06px;
+        color: var(--muted);
+        background: #00000014;
+        transition: none;
+      }
+      .chip svg {
+        margin: 2px;
+        color: var(--ink);
+      }
+      .chip:hover {
+        background: #00000021;
+      }
+      label {
+        font-weight: 500;
+      }
+      .market label {
+        display: block;
+        margin-bottom: 6px;
+      }
+      input,
+      select,
+      .field {
+        width: 100%;
+        min-width: 0;
+        height: 30px;
+        padding: 0 12px;
+        border-radius: 12px;
+        background-color: white;
+        box-shadow: var(--field);
+        font-weight: 400;
+      }
+      select {
+        appearance: none;
+        padding-right: 34px;
+        background: white var(--chevrons) no-repeat right 10px center / 16px;
+        cursor: pointer;
+      }
+      .tags input {
+        margin-top: 8px;
+      }
+      ::placeholder {
+        color: var(--muted);
+        opacity: 1;
+      }
+      :where(input, select, .field):hover {
+        background-color: var(--soft);
+      }
+      :is(input, select):focus-visible,
+      .field:focus-within {
+        outline: none;
+        background-color: white;
+        box-shadow: var(--focus);
+      }
+      .tip {
+        position: fixed;
+        z-index: 30;
+        padding: 4px 8px;
+        border-radius: 10px;
+        background: #0a0a0a;
+        color: #fcfcfc;
+        box-shadow:
+          0 0 0 1px #dcdcdc2e,
+          0 1px 2px #00000026,
+          0 3px 6px -5px #00000026,
+          0 8px 24px -8px #000000d6;
+        transform-origin: bottom center;
+        pointer-events: none;
+        white-space: nowrap;
+        animation: tip-in 0.25s var(--pop);
+      }
+      @keyframes tip-in {
+        from {
+          opacity: 0;
+          scale: 0.95;
+        }
+      }
+      @media (min-width: 1024px) {
+        main aside {
+          margin-top: 2px;
+        }
+      }
+      @media (max-width: 1023px) {
+        main {
+          display: block;
+        }
+        aside {
+          margin-top: 10px;
+        }
+      }
+      @media (max-width: 799px) {
+        :root {
+          --rail: 60px;
+        }
+      }
+      @media (max-width: 767px) {
+        :root {
+          --rail: 0px;
+        }
+        body {
+          margin: 0;
+          border-radius: 0;
+        }
+        .desktop,
+        .crumb,
+        .reveal,
+        .market .icon {
+          display: none;
+        }
+        .mobile {
+          display: inline;
+        }
+        button.mobile {
+          display: inline-flex;
+        }
+        .bar {
+          padding-left: 16px;
+        }
+        h1 {
+          margin-bottom: 13px;
+        }
+        .customer {
+          padding: 16px;
+          border-radius: 20px;
+          box-shadow: var(--card);
+          margin-bottom: 35px;
+        }
+        .products,
+        .products:has(#lines:empty) {
+          outline: none;
+          box-shadow: var(--card);
+        }
+        .actions {
+          display: grid;
+          justify-content: normal;
+        }
+        .actions button {
+          padding-inline: 12px;
+        }
+        .actions .pick {
+          background-color: var(--ink);
+          background-image: var(--primary-image);
+          color: white;
+          box-shadow: var(--primary-shadow);
+        }
+        .row .mobile {
+          margin: -3px 0;
+        }
+        .market button.chip {
+          min-height: 28px;
+          padding: 4px 8px 4px 4px;
+          font: 400 13px/20px var(--admin-type, system-ui);
+          letter-spacing: -0.13px;
+        }
+        .line {
+          grid-template-columns: 1fr auto 28px;
+        }
+        .line > div {
+          grid-column: 1/-1;
+        }
+        .line input {
+          width: 75px;
+        }
+      }
+      @media (max-width: 489px) {
+        .sums {
+          gap: 0;
+        }
+        .sum {
+          grid-template-columns: minmax(0, 1fr) auto;
+          margin: 0 -16px;
+          padding: 12px 18px;
+        }
+        .sum:first-child {
+          padding-top: 0;
+        }
+        .sum:last-child {
+          padding-bottom: 0;
+        }
+        .sum + .sum {
+          border-top: 1px solid var(--line);
+        }
+        .sum .label,
+        .sum .note {
+          grid-column: 1;
+        }
+        .sum .amount {
+          grid-column: 2;
+          grid-row: 1;
+        }
+        .sum .note:empty {
+          display: none;
+        }
+        .sum.tax .note {
+          grid-row: 1;
+        }
+        .sum.tax .label {
+          padding-top: 1.45px;
+        }
+        .sum .title {
+          display: block;
+          color: var(--muted);
+        }
+      }
+      body:has(dialog[open]) {
+        overflow: hidden;
+      }
+      dialog {
+        width: min(620px, 100vw - 32px);
+        max-width: none;
+        max-height: calc(100dvh - 32px);
+        padding: 0;
+        border: 0;
+        border-radius: 24px;
+        color: inherit;
+        box-shadow: var(--modal);
+      }
+      dialog::backdrop {
+        background: rgb(0 0 0 / 50%);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        dialog,
+        dialog::backdrop {
+          transition: all 150ms var(--ease) allow-discrete;
+        }
+        dialog::backdrop {
+          transition-duration: 200ms;
+        }
+        dialog:not([open]) {
+          opacity: 0;
+          transform: translateY(12px) scale(0.96);
+          filter: blur(2px);
+        }
+        dialog:not([open])::backdrop {
+          opacity: 0;
+        }
+        @starting-style {
+          dialog[open] {
+            opacity: 0;
+            transform: translateY(12px) scale(0.96);
+            filter: blur(2px);
+          }
+          dialog[open]::backdrop {
+            opacity: 0;
+          }
+        }
+      }
+      form {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        max-height: inherit;
+      }
+      form header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 16px 16px 20px;
+      }
+      #title {
+        letter-spacing: -0.3px;
+      }
+      .fields {
+        padding: 4px 20px;
+        overflow: auto;
+      }
+      .details {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        align-items: start;
+      }
+      .details label,
+      .shipping > label {
+        display: block;
+        margin-bottom: 6px;
+      }
+      .field {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .field input {
+        height: 100%;
+        padding: 0;
+        border-radius: 0;
+        box-shadow: none;
+        background: none;
+      }
+      .field input:focus-visible {
+        box-shadow: none;
+      }
+      .field > span:first-child {
+        color: var(--muted);
+      }
+      .stepper {
+        height: 32px;
+        padding: 0 4px 0 12px;
+        gap: 12px;
+      }
+      .steps {
+        display: flex;
+        gap: 2px;
+      }
+      .steps button {
+        width: 24px;
+        min-height: 24px;
+        padding: 0;
+        border-radius: 8px;
+        background: #00000014;
+        color: #606060;
+      }
+      .steps button:hover {
+        background: #d0d0d0;
+        color: var(--muted);
+      }
+      input[type="number"] {
+        appearance: textfield;
+      }
+      input::-webkit-inner-spin-button {
+        appearance: none;
+      }
+      .options {
+        margin-top: 16px;
+      }
+      .option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 28px;
+        font-weight: 400;
+        cursor: pointer;
+      }
+      .option input {
+        appearance: none;
+        flex: none;
+        width: 14px;
+        height: 14px;
+        margin: 1px;
+        padding: 0;
+        border-radius: 4px;
+        background: white;
+        box-shadow:
+          0 2px 3px -1px #0000000a,
+          0 3px 4px -1.5px #0000000a,
+          0 0 0 1px #00000033;
+        cursor: pointer;
+      }
+      .option input:checked {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        border-radius: 5px;
+        background: var(--ink) var(--tick) center / 14px no-repeat;
+        box-shadow:
+          0 1px 1px -0.5px #00000021,
+          inset 0 0 0 0.5px #00000066,
+          inset 0 1.5px 2px -1px #ffffff6b;
+      }
+      .shipping {
+        display: grid;
+        grid-template-columns: 244px 55px;
+        column-gap: 4px;
+        align-items: start;
+        margin-top: 16px;
+      }
+      .shipping > label {
+        grid-column: 1 / -1;
+      }
+      .shipping .unit-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .shipping select {
+        padding: 0 27px 0 12px;
+        background-position: right 11px center;
+      }
+      .shipping small {
+        grid-column: 1 / -1;
+        margin-top: 6px;
+        color: var(--muted);
+        font: 400 12px/18px var(--admin-type, system-ui);
+        letter-spacing: -0.06px;
+      }
+      form footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 12px 16px 16px;
+      }
+      form footer button {
+        padding-inline: 10px;
+      }
+      form footer button:first-child {
+        min-width: 64px;
+      }
+      form footer .primary {
+        min-width: 74px;
+      }
+      @media (max-width: 650px) {
+        .details {
+          grid-template-columns: 1fr;
+        }
+        .shipping {
+          grid-template-columns: 1fr;
+          margin-top: 8px;
+        }
+        .shipping .unit-label {
+          position: static;
+          width: auto;
+          height: auto;
+          clip-path: none;
+          order: 1;
+          margin: 8px 0 6px;
+        }
+        .shipping select {
+          order: 2;
+          background-position: right 10px center;
+        }
+      }
+    </style>
+  </head>
+  <body data-page="draft">
+    <header class="bar">
+      <button type="button" class="pill back" aria-label="Drafts" data-outside>
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M10 3.75 5.75 8 10 12.25" />
+        </svg>
+      </button>
+      <button type="button" class="crumb" data-outside>
+        <i aria-hidden="true"
+          ><svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M5.25 5.25H4L2.25 8.5v3.25q0 1.25 1.25 1.25h9q1.25 0 1.25-1.25V8.5M2.25 8.5h3l.75 1.5h4l.75-1.5h3M8.25 7.75l5-5a1.06 1.06 0 0 1 1.5 1.5l-5 5H8.25Z"
+            /></svg></i
+        >Drafts
+      </button>
+      <span class="reveal" aria-hidden="true"><span>/</span><b>Create order</b></span>
+      <span class="spacer"></span>
+      <button id="discard" class="pill" data-admin-discard disabled>Discard</button>
+      <button id="save-draft" data-admin-save disabled class="primary">Save</button>
+    </header>
+    <main>
+      <section id="work">
+        <h1>Create order</h1>
+        <h2 id="products">Products</h2>
+        <div class="card products" data-probe="products">
+          <div id="lines"></div>
+          <div class="actions">
+            <button type="button" class="pick" aria-disabled="true" data-outside>
+              <svg
+                class="desktop"
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              >
+                <path d="M8 3.75v8.5M3.75 8h8.5" /></svg
+              ><span class="mobile">Add product</span><span class="desktop">Product</span>
+            </button>
+            <button type="button" id="custom" data-probe="custom">
+              <svg
+                class="desktop"
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              >
+                <path d="M8 3.75v8.5M3.75 8h8.5" /></svg
+              ><span class="mobile">Add custom item</span><span class="desktop">Custom item</span>
+            </button>
+          </div>
+        </div>
+        <div class="row">
+          <h2>Payment</h2>
+          <button type="button" class="mobile invoice" disabled data-outside>Send invoice</button>
+        </div>
+        <div class="card payment" data-probe="payment">
+          <div class="sums">
+            <div class="sum">
+              <span class="label">Subtotal</span><span class="note" id="count"></span
+              ><span class="amount" id="subtotal"></span>
+            </div>
+            <div class="sum adjust">
+              <span class="label"
+                ><span class="title">Discount</span><button type="button" disabled>Add discount</button></span
+              ><span class="note"></span><span class="amount">$0.00</span>
+            </div>
+            <div class="sum adjust">
+              <span class="label"
+                ><span class="title">Shipping</span
+                ><button type="button" class="wraps" disabled>Add shipping or delivery</button></span
+              ><span class="note"></span><span class="amount">$0.00</span>
+            </div>
+            <div class="sum tax">
+              <span class="label"
+                ><button type="button" disabled>Estimated tax</button
+                ><button type="button" class="info" aria-label="About estimated tax" data-outside>
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    aria-hidden="true"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                  >
+                    <path d="M14 8A6 6 0 1 1 2 8a6 6 0 0 1 12 0ZM8 7.5v3.25M8 5.25h.01" />
+                  </svg></button></span
+              ><span class="note">Not calculated</span><span class="amount"></span>
+            </div>
+            <div class="sum total">
+              <span class="label">Total</span><span class="note"></span><output class="amount"></output>
+            </div>
+          </div>
+          <p>
+            <span id="notice"></span
+            ><button type="button" class="desktop invoice" hidden data-outside>Send invoice</button>
+          </p>
+        </div>
+      </section>
+      <aside>
+        <section class="customer">
+          <h2>Contact details</h2>
+          <button type="button" class="lookup" data-probe="customer" data-outside>
+            Search or create a customer
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M4.75 5.75 8 3.25l3.25 2.5M4.75 10.5 8 13l3.25-2.5" />
+            </svg>
+          </button>
+        </section>
+        <section class="notes">
+          <div class="head">
+            <h2>Notes</h2>
+            <button type="button" class="icon" aria-label="Add note" data-tip="Add note" data-outside>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              >
+                <path d="M8 3.75v8.5M3.75 8h8.5" />
+              </svg>
+            </button>
+          </div>
+        </section>
+        <section class="market">
+          <div class="head">
+            <h2>Markets</h2>
+            <button
+              type="button"
+              class="icon"
+              aria-label="View markets graph"
+              data-tip="View markets graph"
+              data-outside
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M8.75 2.25h4.5q1 0 1 1v1q0 1-1 1h-4.5q-1 0-1-1v-1q0-1 1-1ZM2.75 10.5h4.5q1 0 1 1v1q0 1-1 1h-4.5q-1 0-1-1v-1q0-1 1-1ZM4.5 10.5l5.25-5.25"
+                />
+              </svg>
+            </button>
+          </div>
+          <button type="button" class="chip" data-outside>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            >
+              <path
+                d="M13.75 8a5.75 5.75 0 1 1-11.5 0 5.75 5.75 0 0 1 11.5 0ZM8 2.25Q5.75 5 5.75 8T8 13.75M2.5 8h11"
+              /></svg
+            >United States
+          </button>
+          <label for="currency">Currency</label>
+          <select id="currency">
+            <option>US Dollar (USD $)</option>
+          </select>
+        </section>
+        <section class="tags">
+          <div class="head">
+            <h2>Tags</h2>
+            <button type="button" class="icon" aria-label="Manage tags" data-tip="Manage tags" data-outside>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M2 14l.75-3.5 7.6-7.6a1.8 1.8 0 0 1 2.55 2.55L5.5 13.25ZM9.25 4l2.75 2.75" />
+              </svg>
+            </button>
+          </div>
+          <input aria-label="Find or create tags" readonly />
+        </section>
+      </aside>
+    </main>
+    <dialog data-probe="dialog" aria-labelledby="title">
+      <form method="dialog" autocomplete="off">
+        <header>
+          <h2 id="title">Add custom item</h2>
+          <button type="button" class="pill icon" autofocus aria-label="Close">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            >
+              <path d="M4 4l8 8M4 12l8-8" />
+            </svg>
+          </button>
+        </header>
+        <div class="fields">
+          <div class="details">
+            <div>
+              <label for="item">Item name</label>
+              <input id="item" name="item" data-probe="name" required pattern=".*\S.*" maxlength="160" />
+            </div>
+            <div>
+              <label for="price">Price</label>
+              <div class="field">
+                <span aria-hidden="true">$</span
+                ><input
+                  id="price"
+                  name="price"
+                  data-probe="price"
+                  inputmode="decimal"
+                  pattern="[0-9]{1,6}([.][0-9]{1,2})?"
+                  placeholder="0.00"
+                  title="Enter a price from 0 to 999999.99 with up to two decimal places"
+                />
+              </div>
+            </div>
+            <div>
+              <label for="qty">Quantity</label>
+              <div class="field stepper">
+                <input
+                  id="qty"
+                  data-probe="quantity"
+                  name="quantity"
+                  value="1"
+                  type="number"
+                  min="1"
+                  max="9999"
+                  required
+                />
+                <span class="steps"
+                  ><button type="button" aria-label="Decrease quantity" data-step="-1">
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 12 12"
+                      aria-hidden="true"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    >
+                      <path d="M2.5 6h7" />
+                    </svg></button
+                  ><button type="button" aria-label="Increase quantity" data-step="1">
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 12 12"
+                      aria-hidden="true"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    >
+                      <path d="M6 2.5v7M2.5 6h7" />
+                    </svg></button
+                ></span>
+              </div>
+            </div>
+          </div>
+          <div class="options">
+            <label class="option"><input type="checkbox" name="tax" checked />Item is taxable</label>
+            <label class="option"><input type="checkbox" name="physical" checked />Item is a physical product</label>
+          </div>
+          <div class="shipping">
+            <label for="weight">Item weight (optional)</label>
+            <label for="unit" class="unit-label">Weight unit</label>
+            <div class="field stepper">
+              <input
+                id="weight"
+                name="weight"
+                type="number"
+                min="0"
+                step="any"
+                value="0"
+                aria-describedby="weight-help"
+              />
+              <span class="steps"
+                ><button type="button" aria-label="Decrease weight" data-step="-1">
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 12 12"
+                    aria-hidden="true"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                  >
+                    <path d="M2.5 6h7" />
+                  </svg></button
+                ><button type="button" aria-label="Increase weight" data-step="1">
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 12 12"
+                    aria-hidden="true"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                  >
+                    <path d="M6 2.5v7M2.5 6h7" />
+                  </svg></button
+              ></span>
+            </div>
+            <select id="unit" name="unit">
+              <option>lb</option>
+              <option>oz</option>
+              <option selected>kg</option>
+              <option>g</option>
+            </select>
+            <small id="weight-help">Used to calculate shipping rates accurately</small>
+          </div>
+        </div>
+        <footer>
+          <button type="button" class="pill">Cancel</button><button data-probe="add" class="primary">Add item</button>
+        </footer>
+      </form>
+    </dialog>
+    <script>
+      /** @attribution Shopify Admin draft orders and custom items (interaction inspiration) */
+      const $ = (selector) => document.querySelector(selector);
+      const narrow = matchMedia("(max-width:767px)");
+      function arrange() {
+        if (narrow.matches) {
+          $("#products").before($(".customer"));
+          $("aside").prepend($(".market"));
+        } else {
+          $("aside").prepend($(".customer"));
+          $(".notes").after($(".market"));
+        }
+      }
+      narrow.addEventListener("change", arrange);
+      requestAnimationFrame(arrange);
+
+      const outside = (event) => {
+        event.preventDefault();
+        document.dispatchEvent(
+          new CustomEvent("admin:toast", { detail: { message: "This action is outside the local example." } }),
+        );
+      };
+      for (const control of document.querySelectorAll("[data-outside]")) control.addEventListener("click", outside);
+
+      const header = $(".bar");
+      new IntersectionObserver(([entry]) => header.toggleAttribute("data-reveal", !entry.isIntersecting), {
+        rootMargin: "-56px 0px 0px 0px",
+      }).observe($("h1"));
+      if (!CSS.supports("animation-timeline: scroll()"))
+        document.addEventListener(
+          "scroll",
+          () =>
+            document.documentElement.toggleAttribute(
+              "data-scrolled",
+              document.body.scrollTop > 0 || document.documentElement.scrollTop > 0,
+            ),
+          { capture: true, passive: true },
+        );
+
+      const tip = document.createElement("div");
+      tip.className = "tip";
+      tip.hidden = true;
+      tip.setAttribute("aria-hidden", "true");
+      document.body.append(tip);
+      function showTip(event) {
+        const trigger = event.currentTarget;
+        tip.textContent = trigger.dataset.tip;
+        tip.hidden = false;
+        const anchor = trigger.getBoundingClientRect();
+        tip.style.left = anchor.left + anchor.width / 2 - tip.offsetWidth / 2 + "px";
+        tip.style.top = anchor.top - tip.offsetHeight - 4 + "px";
+      }
+      const hideTip = () => (tip.hidden = true);
+      for (const trigger of document.querySelectorAll("[data-tip]")) {
+        trigger.addEventListener("pointerenter", showTip);
+        trigger.addEventListener("focus", showTip);
+        trigger.addEventListener("pointerleave", hideTip);
+        trigger.addEventListener("blur", hideTip);
+      }
+
+      const dialog = $("dialog");
+      const form = $("form");
+      const f = form.elements;
+      const lines = $("#lines");
+      const currency = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+      const money = (cents) => currency.format(cents / 100);
+      let saved = [];
+      const items = new WeakMap();
+      const currentItems = () => Array.from(lines.children, (row) => items.get(row));
+      function update() {
+        let total = 0,
+          count = 0;
+        for (const row of lines.children) {
+          const item = items.get(row);
+          const quantity = Number(item.quantity);
+          const amount = quantity * item.cents;
+          row.querySelector("span").textContent = money(amount);
+          total += amount;
+          count += quantity;
+        }
+        $("#count").textContent = count ? count + (count === 1 ? " item" : " items") : "";
+        $("#subtotal").textContent = money(total);
+        $("output").textContent = money(total) + " USD";
+        $("#notice").textContent = count
+          ? "Payment options stay outside this local example."
+          : "Add a product to calculate total and view payment options";
+        for (const invoice of document.querySelectorAll(".invoice")) invoice.disabled = !count;
+        $(".desktop.invoice").hidden = !count;
+        const dirty = JSON.stringify(currentItems()) !== JSON.stringify(saved);
+        $("#save-draft").disabled = $("#discard").disabled = !dirty;
+        document.dispatchEvent(new CustomEvent("admin:dirty", { detail: { dirty } }));
+      }
+      $("#save-draft").onclick = () => {
+        saved = structuredClone(currentItems());
+        update();
+        document.dispatchEvent(new CustomEvent("admin:toast", { detail: { message: "Draft saved for this session" } }));
+      };
+      $("#discard").onclick = () => {
+        lines.replaceChildren(...structuredClone(saved).map(lineItem));
+        update();
+        $("#custom").focus();
+      };
+
+      const values = () =>
+        JSON.stringify(Array.from(form.elements, (field) => (field.type === "checkbox" ? field.checked : field.value)));
+      let defaults = "";
+      form.oninput = form.onchange = () => {
+        $("footer .primary").disabled = values() === defaults;
+      };
+      $("#custom").onclick = () => {
+        form.reset();
+        f.physical.onchange();
+        defaults = values();
+        form.oninput();
+        dialog.showModal();
+        $(".fields").scrollTop = 0;
+      };
+      dialog.onclose = () => $("#custom").focus();
+      $("dialog header button").onclick = $("footer button").onclick = () => dialog.close();
+      for (const step of document.querySelectorAll("[data-step]"))
+        step.onclick = () => {
+          const input = step.closest(".field").querySelector("input");
+          const next = (Number(input.value) || 0) + Number(step.dataset.step);
+          input.value = String(Math.min(Number(input.max) || Infinity, Math.max(Number(input.min) || 0, next)));
+          form.oninput();
+        };
+      f.physical.onchange = () => {
+        $(".shipping").hidden = !f.physical.checked;
+        f.weight.disabled = f.unit.disabled = !f.physical.checked;
+      };
+      form.onsubmit = (event) => {
+        event.preventDefault();
+        const name = f.namedItem("item").value.trim();
+        const cents = Math.round(Number(f.price.value) * 100);
+        const shipping = f.physical.checked ? (f.weight.value || "0") + " " + f.unit.value : "No shipping";
+        lines.append(lineItem({ name, cents, shipping, tax: f.tax.checked, quantity: f.quantity.value }));
+        update();
+        dialog.close();
+      };
+      function lineItem(data) {
+        const { name, cents, shipping, tax } = data;
+        const row = document.createElement("div");
+        row.className = "line";
+        items.set(row, data);
+        const details = document.createElement("div");
+        const summary = document.createElement("small");
+        summary.textContent = [money(cents), shipping, tax ? "Taxable" : "Tax exempt"].join(" · ");
+        details.append(name, summary);
+        const quantity = f.quantity.cloneNode();
+        quantity.value = data.quantity;
+        quantity.removeAttribute("id");
+        quantity.removeAttribute("data-probe");
+        quantity.setAttribute("aria-label", "Quantity for " + name);
+        quantity.oninput = () => {
+          if (!quantity.validity.valid) return;
+          data.quantity = quantity.value;
+          update();
+        };
+        quantity.onblur = () => {
+          quantity.value = data.quantity;
+        };
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "icon";
+        remove.innerHTML =
+          '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 4l8 8M4 12l8-8"/></svg>';
+        remove.setAttribute("aria-label", "Remove " + name);
+        remove.onclick = () => {
+          const next = row.nextElementSibling || row.previousElementSibling;
+          row.remove();
+          update();
+          (next?.querySelector("button") || $("#custom")).focus();
+        };
+        row.append(details, quantity, document.createElement("span"), remove);
+        return row;
+      }
+      update();
+    </script>
+    <script src="admin-shell.js"></script>
+  </body>
+</html>
