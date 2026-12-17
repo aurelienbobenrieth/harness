@@ -1,0 +1,2713 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Products · Local example</title>
+    <script src="admin-type.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden],
+      .compact,
+      .phone {
+        display: none !important;
+      }
+      :root {
+        --ink: #101010;
+        --ease: cubic-bezier(0.2, 0.8, 0, 1);
+        --muted: #4a4a4a;
+        --line: #ebebeb;
+        --soft: #f7f7f7;
+        --ring: 0 0 0 1px #00000012, 0 1px 3px #00000008, 0 3px 20px #0000000e;
+        --track:
+          inset 0 0 0 0.5px #00000005, inset 0 1px 2px #00000005, 0 0 0 1px #ffffff8c, 0 1px #fff, 0 0 8px #00000005;
+        --thumb: 0 1px 1px -0.5px #0000000f, 0 2px 2px -1px #0000000f, 0 4px 4px -2px #0000000f, 0 2px 8px #0000000f;
+        --spring: linear(
+          0,
+          0.0755,
+          0.2345,
+          0.4055,
+          0.57,
+          0.7127,
+          0.8182,
+          0.8955,
+          0.9509,
+          0.9882,
+          1.02,
+          1.0491,
+          1.0636,
+          1.0773,
+          1.0727,
+          1.0691,
+          1.0591,
+          1.0445,
+          1.03,
+          1.0155,
+          1
+        );
+        --edge: 0 0 0 1px #00000012, 0 2px 20px #00000008, 0 5px 20px #00000008, 0 8px 60px #00000008;
+        --menu:
+          0 2px 2px -1px #0000000f, 0 3px 4px -2px #0000000f, 0 6px 8px -3px #0000000f, 0 12px 16px -4px #0000000f,
+          0 0 0 1px #00000014;
+        --disclose: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 6.75l3 3 3-3' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        --header: 53px;
+        --gutter: 220px;
+        color: var(--ink);
+        background: #f0f0f0;
+        font:
+          13px/20px var(--admin-type, system-ui),
+          sans-serif;
+        letter-spacing: -0.13px;
+        accent-color: var(--ink);
+      }
+      :is(
+        [popover],
+        [popover] :is(button, label),
+        #order,
+        dialog,
+        .metric,
+        .grid small,
+        #head,
+        #rows .grid > :is(:first-child, :last-child)
+      ) {
+        corner-shape: superellipse(1.333);
+      }
+      body {
+        margin: 4px 4px 4px var(--gutter);
+        height: calc(100dvh - 8px);
+        border-radius: 16px;
+        background: white;
+        overflow: hidden;
+      }
+      main {
+        padding: 0 4px 70px 16px;
+        overflow: auto;
+        scrollbar-gutter: stable;
+        height: 100%;
+        scroll-padding-top: calc(var(--header) + 35px);
+        border-radius: inherit;
+      }
+      main:has(dialog[open]) {
+        overflow: hidden;
+      }
+      main::-webkit-scrollbar {
+        width: 16px;
+      }
+      main::-webkit-scrollbar-thumb {
+        border: 6px solid transparent;
+        border-radius: 8px;
+        background: #a6a6a6 padding-box;
+      }
+      html:not([data-embedded]) body::after {
+        content: "";
+        position: fixed;
+        inset: auto 4px 4px calc(var(--gutter) + 4px);
+        height: 96px;
+        border-radius: 0 0 20px 20px;
+        background: linear-gradient(to top, white, #0000);
+        pointer-events: none;
+        z-index: 5;
+      }
+      h1,
+      h2,
+      p,
+      fieldset {
+        margin: 0;
+        padding: 0;
+        border: none;
+      }
+      h1 {
+        font: 500 13px/28px var(--admin-type, system-ui);
+        flex: 1;
+      }
+      h2 {
+        font-size: 16px;
+        flex: 1;
+      }
+      svg {
+        display: block;
+        flex: none;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        border: none;
+        background: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 28px;
+        padding: 4px 10px;
+        font: 500 12px/16px var(--admin-type, system-ui);
+        letter-spacing: -0.12px;
+        border-radius: 9999px;
+        white-space: nowrap;
+        transition:
+          background-color 0.4s var(--ease),
+          box-shadow 0.4s var(--ease);
+      }
+      button:enabled,
+      input:not([type="search"]):enabled,
+      label:has(input:enabled) {
+        cursor: pointer;
+      }
+      button:enabled:hover {
+        background: var(--line);
+      }
+      button:disabled,
+      label:has(:disabled) {
+        color: #777;
+      }
+      button[aria-expanded="true"] {
+        background: #d0d0d0;
+      }
+      :focus-visible {
+        outline: 2px solid #5083f0;
+        outline-offset: 1px;
+      }
+      .pill,
+      #bar {
+        background: white;
+        box-shadow: var(--edge);
+      }
+      .pill:enabled:hover {
+        background: var(--soft);
+      }
+      .primary:disabled {
+        background: var(--ink);
+        color: white;
+        box-shadow: var(--ring);
+      }
+      header button.primary,
+      button.primary:enabled {
+        background-color: #101010;
+        background-image:
+          radial-gradient(50% 50% at 50% 0%, #fff3, #fff0),
+          radial-gradient(49.6% 37.1% at 50.4% 101.6%, #ffffff26, #fff0 66.5%);
+        color: white;
+        box-shadow:
+          0 1px 0.5px -0.5px #00000021,
+          0 1px 2px -0.5px #00000021,
+          0 4px 6px -2px #00000021,
+          0 2px 3px -1.5px #00000021,
+          inset 0 0 4px 1px #101010,
+          inset 0 0 4px 2px #ffffff1a,
+          inset 0 0 12px -6px #ffffffbf;
+        transition:
+          background-color 0.4s var(--ease),
+          box-shadow 0.4s var(--ease),
+          transform 0.4s var(--ease);
+      }
+      button.primary:enabled:hover {
+        background-color: #0a0a0a;
+        color: #ddd;
+      }
+      button.primary:enabled:active {
+        transform: scale(0.965);
+        transition-duration: 80ms;
+        box-shadow: inset 0 1px 4px #000;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        button.primary:enabled {
+          transition: none;
+        }
+      }
+      .icon {
+        padding: 0;
+        width: 28px;
+      }
+      .line,
+      header,
+      #bar,
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      header {
+        height: var(--header);
+        padding-bottom: 1px;
+        position: sticky;
+        top: 0;
+        background: white;
+        z-index: 5;
+      }
+      header > svg {
+        margin-left: 6px;
+      }
+      #metrics {
+        display: flex;
+        height: 74px;
+        padding: 8px;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      #period {
+        align-self: start;
+        margin-top: 8px;
+        width: 82px;
+        height: 32px;
+        flex: none;
+        padding: 0;
+        background: var(--soft);
+      }
+      #periods {
+        gap: 4px;
+        background: var(--soft);
+        border-radius: 24px;
+        padding: 4px;
+      }
+      #periods button {
+        flex: 1;
+      }
+      #periods [aria-pressed="true"] {
+        background: white;
+        box-shadow: var(--ring);
+      }
+      #signals {
+        display: grid;
+        grid-template-columns: minmax(209px, 325fr) minmax(267px, 414fr) minmax(194px, 300fr);
+        gap: 16px;
+        overflow: auto;
+        scrollbar-width: none;
+        flex: 1;
+      }
+      .metric {
+        border-radius: 20px;
+        padding: 4px 12px;
+        position: relative;
+        align-self: start;
+        height: 51px;
+      }
+      .metric:nth-child(2) {
+        height: 58px;
+        border-inline: 1px solid var(--line);
+        border-radius: 0;
+      }
+      .metric button {
+        min-height: 18px;
+        padding: 0;
+        text-decoration: underline dotted #999;
+        text-underline-offset: 3px;
+      }
+      .metric strong {
+        display: block;
+        font: 500 17px/23px var(--admin-type, system-ui);
+      }
+      .metric svg {
+        position: absolute;
+        right: 12px;
+        bottom: 10px;
+        width: 29%;
+      }
+      #bar {
+        height: 36px;
+        border-radius: 9999px;
+        margin-bottom: 12px;
+        padding: 4px;
+        gap: 4px;
+      }
+      #view {
+        background: var(--soft);
+      }
+      #query {
+        min-width: 0;
+        flex: 1;
+        height: 28px;
+        border: none;
+        padding: 0 4px;
+        background: transparent;
+      }
+      #query:focus-visible {
+        outline: none;
+      }
+      #bar:focus-within {
+        outline: 2px solid #5083f0;
+      }
+      #total {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      #head {
+        background: var(--soft);
+        color: var(--muted);
+        height: 31px;
+        border-radius: 10px;
+        position: sticky;
+        top: var(--header);
+        z-index: 4;
+        font: 500 12px/18px var(--admin-type, system-ui);
+        overflow: hidden;
+      }
+      #columns {
+        overflow: hidden;
+        background: var(--soft);
+      }
+      #columns .grid > * {
+        padding-block: 0;
+      }
+      #rows {
+        margin-top: 1px;
+        overflow: auto;
+        scrollbar-width: thin;
+        scroll-padding-inline: 84px 44px;
+      }
+      .grid {
+        display: grid;
+        min-width: 1052px;
+        grid-template-columns:
+          36px 48px minmax(200px, 2fr) minmax(74px, 1fr) 162px minmax(72px, 1fr)
+          minmax(83px, 1fr) minmax(80px, 1fr) minmax(102px, 1fr) 151px 44px;
+        align-items: center;
+        background: inherit;
+        height: 31px;
+      }
+      #rows .grid {
+        --row: white;
+        box-sizing: content-box;
+        min-height: 48px;
+        height: auto;
+        line-height: 19px;
+        background: none;
+      }
+      #rows .grid > * {
+        background: var(--row);
+        align-self: stretch;
+        display: flex;
+        align-items: center;
+      }
+      #rows .grid > :is(:first-child, :nth-child(2), :last-child) {
+        justify-content: center;
+      }
+      #rows .grid:not([hidden]) ~ .grid {
+        border-top: 1px solid #f2f2f2;
+      }
+      #rows .grid:hover {
+        --row: var(--soft);
+      }
+      #rows .grid[aria-selected="true"] {
+        --row: #f2f2f2;
+      }
+      #rows .grid:not([hidden]):is(:hover, [aria-selected="true"]),
+      #rows .grid:not([hidden]):is(:hover, [aria-selected="true"]) + .grid {
+        border-top-color: white;
+      }
+      #rows .grid:is(:hover, [aria-selected="true"]) > :first-child {
+        border-radius: 10px 0 0 10px;
+      }
+      #rows .grid:is(:hover, [aria-selected="true"]) > :last-child {
+        border-radius: 0 10px 10px 0;
+      }
+      .grid > * {
+        padding: 6px;
+        overflow-wrap: anywhere;
+      }
+      .grid > :is(:first-child, :nth-child(2), :last-child) {
+        position: sticky;
+        left: 0;
+        align-self: stretch;
+        background: inherit;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        z-index: 1;
+      }
+      .grid > :nth-child(2) {
+        left: 36px;
+      }
+      .grid > :last-child {
+        left: auto;
+        right: 0;
+      }
+      .grid button {
+        padding: 0;
+        justify-content: start;
+      }
+      #rows .grid .numeric {
+        text-align: right;
+      }
+      .grid strong {
+        font-weight: 500;
+      }
+      .grid small {
+        display: inline-flex;
+        font: 500 12px/18px var(--admin-type, system-ui);
+        letter-spacing: -0.12px;
+        white-space: nowrap;
+        border-radius: 8px;
+        padding: 1px 6px;
+        background: #0000000d;
+        color: var(--muted);
+      }
+      .Active {
+        background: #b3f782 !important;
+        color: #214b03 !important;
+      }
+      .Draft {
+        background: #8ce1f8 !important;
+        color: #01596f !important;
+      }
+      input:is([type="checkbox"], [type="radio"]) {
+        height: 16px;
+        width: 16px;
+        flex: none;
+        margin: 0;
+      }
+      #bulk {
+        height: 31px;
+        gap: 4px;
+      }
+      #bulk > label:first-child {
+        width: 30px;
+        flex: none;
+        padding-left: 12px;
+        display: grid;
+        place-items: center;
+        height: 100%;
+      }
+      #bulk button {
+        background: var(--line);
+        min-height: 24px;
+        padding-inline: 5px;
+        flex: none;
+      }
+      #bulk .wide {
+        min-width: 66px;
+      }
+      #bulk .wide + .wide {
+        min-width: 81px;
+      }
+      #bulk button[aria-expanded="true"] {
+        background: #d0d0d0;
+      }
+      #bulk #count {
+        min-width: 90px;
+        padding: 2px 4px 2px 8px;
+        gap: 2px;
+        background: none;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      #bulk #count:hover {
+        background: #00000014;
+      }
+      #count svg {
+        margin: 1.5px;
+        color: #606060;
+      }
+      #bulk .wide {
+        padding-inline: 8px;
+        color: var(--ink);
+      }
+      #table #bulk > label:first-child input[type="checkbox"] {
+        translate: none;
+        margin: -1px 0 0;
+      }
+      #bulk:has(#only:checked) #count {
+        min-width: 142px;
+      }
+      #bulk-actions {
+        width: 24px;
+      }
+      #bulk .projection {
+        display: flex;
+        align-items: center;
+        height: 28px;
+        width: 159px;
+        gap: 8px;
+        padding-left: 3px;
+        box-sizing: content-box;
+        white-space: nowrap;
+        margin-left: auto;
+      }
+      :is(#only, #archived) {
+        appearance: none;
+        display: flex;
+        flex: none;
+        align-items: center;
+        width: 32px;
+        height: 16px;
+        margin: 0;
+        padding: 0 2px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: #ddd;
+        box-shadow: var(--track);
+        cursor: pointer;
+        transition: background-color 0.1s ease-in-out;
+      }
+      :is(#only, #archived):checked {
+        background: #101010;
+      }
+      @media (hover: hover) {
+        :is(#only, #archived):hover {
+          background: #d0d0d0;
+        }
+        :is(#only, #archived):checked:hover {
+          background: #0a0a0a;
+        }
+      }
+      @media (forced-colors: none) {
+        :is(#only, #archived):active {
+          background: #c0c0c0;
+        }
+        :is(#only, #archived):checked:active {
+          background: #101010;
+        }
+      }
+      :is(#only, #archived)::before {
+        content: "";
+        flex: none;
+        width: 16px;
+        height: 12px;
+        border-radius: 6px;
+        background: white;
+        box-shadow: var(--thumb);
+        transition: transform 0.25s var(--spring);
+      }
+      :is(#only, #archived):checked::before {
+        transform: translateX(11px);
+      }
+      @media (forced-colors: active) {
+        :is(#only, #archived),
+        :is(#only, #archived):hover {
+          forced-color-adjust: none;
+          background: ButtonFace;
+          border-color: ButtonText;
+          box-shadow: none;
+        }
+        :is(#only, #archived)::before {
+          background: ButtonText;
+          box-shadow: none;
+        }
+        :is(#only, #archived):checked,
+        :is(#only, #archived):checked:hover {
+          background: Highlight;
+        }
+        :is(#only, #archived):checked::before {
+          background: HighlightText;
+        }
+      }
+      #empty {
+        text-align: center;
+        padding: 70px 16px;
+        color: var(--muted);
+      }
+      #empty svg {
+        margin: 0 auto 16px;
+      }
+      #empty button {
+        margin-top: 16px;
+      }
+      [popover] {
+        position: fixed;
+        inset: auto;
+        margin: 0;
+        padding: 4px;
+        border: none;
+        border-radius: 16px;
+        color: var(--ink);
+        box-shadow: var(--menu);
+        transform-origin: top left;
+        width: 220px;
+        max-width: calc(100vw - 16px);
+        max-height: 70dvh;
+      }
+      [popover] button,
+      [popover] label {
+        width: 100%;
+        min-height: 32px;
+        justify-content: start;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        padding-inline: 12px;
+        gap: 8px;
+      }
+      [popover] button[aria-pressed="true"] {
+        background: var(--soft);
+      }
+      [popover] p {
+        padding: 10px;
+      }
+      #page-menu {
+        width: 193px;
+        height: 179px;
+      }
+      #page-menu button {
+        margin-bottom: 2px;
+      }
+      #bulk-menu button {
+        min-height: 48px;
+      }
+      #period-menu {
+        width: 276px;
+        height: 164px;
+      }
+      #period-menu button {
+        height: 52px;
+        justify-content: space-between;
+      }
+
+      dialog {
+        border: none;
+        border-radius: 24px;
+        color: inherit;
+        width: 620px;
+        height: 448px;
+        max-height: 95dvh;
+        padding: 0;
+        box-shadow:
+          0 2px 3px -1px #0000000f,
+          0 4px 6px -2px #0000000f,
+          0 8px 12px -4px #0000000f,
+          0 16px 24px -6px #0000000f,
+          0 32px 48px -8px #0000000f,
+          0 0 0 1px #00000014;
+      }
+      dialog {
+        transition:
+          opacity 200ms cubic-bezier(0.25, 0.1, 0.25, 1),
+          transform 150ms cubic-bezier(0.19, 0.91, 0.38, 1),
+          display 200ms allow-discrete,
+          overlay 200ms allow-discrete;
+      }
+      dialog::backdrop {
+        background: rgb(0 0 0 / 50%);
+        transition:
+          background-color 100ms cubic-bezier(0.25, 0.1, 0.25, 1),
+          display 200ms allow-discrete,
+          overlay 200ms allow-discrete;
+      }
+      dialog:not([open]) {
+        transform: translateY(24px);
+        opacity: 0;
+        transition-duration: 100ms, 150ms, 150ms, 150ms;
+      }
+      dialog:not([open])::backdrop {
+        background: transparent;
+        transition-duration: 100ms;
+      }
+      @starting-style {
+        dialog[open] {
+          transform: translateY(24px);
+          opacity: 0;
+        }
+        dialog[open]::backdrop {
+          background: transparent;
+        }
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+      form > .line,
+      footer {
+        padding: 16px;
+        gap: 8px;
+      }
+      #export-form footer {
+        padding-top: 12px;
+      }
+      #title {
+        font: 500 15px/22px var(--admin-type, system-ui);
+        letter-spacing: -0.15px;
+      }
+      #export-form footer button {
+        padding: 6px 12px;
+        letter-spacing: -0.06px;
+      }
+      #export-form footer .primary {
+        padding-left: 6px;
+        gap: 0;
+        font-weight: 600;
+      }
+      #export-form footer .primary svg {
+        margin: -2px 4px -2px 2px;
+      }
+      footer {
+        justify-content: end;
+      }
+      form > .line {
+        padding-left: 20px;
+      }
+      fieldset + fieldset {
+        margin-top: 16px;
+      }
+      #choices {
+        overflow: auto;
+        flex: 1;
+        padding: 4px 20px;
+      }
+      #choices .link {
+        display: inline;
+        min-height: 0;
+        padding: 0;
+        border-radius: 4px;
+        color: #1650d0;
+        font: inherit;
+        letter-spacing: inherit;
+        background: none;
+      }
+      #choices .link:hover {
+        color: #1347b9;
+        text-decoration: underline;
+      }
+      fieldset {
+        margin-top: 16px;
+      }
+      legend {
+        font-weight: 500;
+        padding: 0 0 4px;
+      }
+      #choices .learn {
+        margin-top: 16px;
+      }
+      #choices input[type="radio"] {
+        appearance: none;
+        flex: none;
+        width: 14px;
+        height: 14px;
+        margin: 3px 1px;
+        border-radius: 50%;
+        background: white;
+        box-shadow:
+          0 2px 3px -1px #0000000a,
+          0 3px 4px -1.5px #0000000a,
+          0 0 0 1px #00000033;
+      }
+      #choices input[type="radio"]:checked {
+        width: 16px;
+        height: 16px;
+        margin: 2px 0;
+        background: radial-gradient(circle, white 0 3.5px, transparent 4.5px), #101010;
+        box-shadow:
+          0 1px 1px -0.5px #00000021,
+          inset 0 0 0 0.5px #00000066,
+          inset 0 1.5px 2px -1px #ffffff6b;
+      }
+      #choices input[type="radio"]:disabled {
+        background: #00000014;
+        box-shadow: 0 0 0 1px #0000001a;
+      }
+      #choices label:has(:disabled) {
+        color: #a6a6a6;
+      }
+      fieldset label {
+        display: flex;
+        align-items: start;
+        gap: 8px;
+        min-height: 28px;
+        padding-block: 4px;
+      }
+      #summary {
+        position: fixed;
+        bottom: 22px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 6;
+        border-radius: 16px;
+        background: #242424;
+        color: white;
+        padding: 10px 14px;
+        width: max-content;
+        max-width: 92vw;
+        box-shadow: var(--ring);
+      }
+      #summary button:hover {
+        background: #444;
+      }
+      @media (max-width: 799px) {
+        :root {
+          --gutter: 60px;
+        }
+      }
+      @media (max-width: 767px) {
+        header .primary {
+          width: 28px;
+          padding: 0;
+        }
+        html:not([data-embedded]) {
+          overflow: hidden;
+          scrollbar-gutter: stable;
+        }
+        html:has(dialog[open]) {
+          scrollbar-gutter: auto;
+        }
+        body {
+          margin: 0;
+          height: 100dvh;
+          border-radius: 0;
+        }
+        main {
+          padding-right: 4px;
+          scrollbar-width: none;
+        }
+        .compact {
+          display: flex !important;
+        }
+        .wide {
+          display: none !important;
+        }
+      }
+      @media (max-width: 389px) {
+        #bulk .projection {
+          width: auto;
+        }
+        #bulk .projection span {
+          display: none;
+        }
+      }
+      @media (max-width: 489px) {
+        .phone {
+          display: flex !important;
+        }
+        #metrics {
+          display: block;
+          height: 151px;
+          padding: 4px 0 0;
+        }
+        #period {
+          display: none;
+        }
+        #signals {
+          padding: 8px;
+          height: 90px;
+          margin-top: 21px;
+        }
+        #bar {
+          height: 44px;
+          padding: 8px;
+        }
+        #bar button:not(#view) {
+          padding-inline: 6px;
+        }
+        #total {
+          position: absolute;
+          transform: translateY(-42px);
+        }
+        dialog {
+          margin: auto 0 0;
+          width: 100%;
+          max-width: none;
+          height: 544px;
+          border-radius: 24px 24px 0 0;
+          transition-timing-function: ease;
+        }
+        footer {
+          flex-direction: column-reverse;
+          align-items: stretch;
+          padding-bottom: max(16px, env(safe-area-inset-bottom));
+        }
+        #choices p:first-child {
+          min-height: 80px;
+        }
+        fieldset:nth-of-type(2) label:first-of-type {
+          min-height: 48px;
+        }
+        @media (max-height: 500px) {
+          #choices p:first-child {
+            min-height: 0;
+          }
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after,
+        dialog,
+        dialog::backdrop {
+          transition: none !important;
+        }
+      }
+      header {
+        gap: 6px;
+      }
+      header h1 {
+        font-weight: 500;
+        letter-spacing: -0.26px;
+        margin-left: 2px;
+      }
+      header .pill:first-child {
+        width: 60px;
+        gap: 4px;
+      }
+      header .primary {
+        padding-inline: 8px 12px;
+        gap: 4px;
+      }
+      @media (min-width: 768px) {
+        header .pill:first-child {
+          width: 20px;
+          box-shadow: none;
+          padding: 0;
+          pointer-events: none;
+        }
+        header .pill:first-child svg:first-child {
+          display: none;
+        }
+      }
+      header button {
+        letter-spacing: -0.12px;
+      }
+      header button.wide.trail {
+        padding-inline: 12px 8px;
+        gap: 4px;
+      }
+      header button.trail svg {
+        color: #606060;
+      }
+      header button.wide {
+        padding-inline: 12px;
+      }
+      header button.wide:has(svg) {
+        padding-inline-start: 8px;
+        gap: 4px;
+      }
+      #period {
+        background: none;
+        color: #111;
+        gap: 6px;
+      }
+      .metric:nth-child(2) {
+        border: none;
+      }
+      #metrics {
+        gap: 0;
+        padding: 0;
+        align-items: center;
+      }
+      #signals {
+        padding: 8px 0 8px 8px;
+        border-left: 1px solid #f2f2f2;
+      }
+      #period {
+        align-self: center;
+        width: 77px;
+        margin: 0 16px 0 0;
+        padding: 0 8px;
+        justify-content: start;
+        border-radius: 8px;
+        font: 400 12px/20px var(--admin-type, system-ui);
+        letter-spacing: -0.13px;
+        color: var(--ink);
+      }
+      #period:hover {
+        background: var(--soft);
+      }
+      #period svg {
+        width: 12px;
+        height: 12px;
+      }
+      .metric button {
+        font: 400 13px/20px var(--admin-type, system-ui);
+        letter-spacing: -0.13px;
+        color: var(--muted);
+        text-decoration: none;
+      }
+      .metric strong {
+        margin-top: 5px;
+        font: 600 12px/18px var(--admin-type, system-ui);
+        letter-spacing: -0.06px;
+      }
+      #bar {
+        box-shadow:
+          0 0 2px #0000003d,
+          0 2px 12px #00000005,
+          0 4px 16px #00000005,
+          0 4px 48px #00000005;
+        gap: 0;
+      }
+      #bar > svg {
+        margin: 0 2px 0 6px;
+        color: #606060;
+      }
+      #view {
+        background: none;
+        min-width: 51px;
+        max-width: 22vw;
+        padding: 0 2px 0 8px;
+        gap: 0;
+        justify-content: start;
+        letter-spacing: -0.06px;
+        font-size: 12px;
+        line-height: 18px;
+      }
+      #view span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding-right: 2px;
+      }
+      #view svg {
+        margin: 4px;
+        flex: none;
+      }
+      #view:hover {
+        background: #00000014;
+      }
+      #view[aria-expanded="true"] {
+        background: #00000021;
+      }
+      #conditions,
+      #chips,
+      .chip {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      #conditions {
+        margin-right: 4px;
+        padding-left: 4px;
+        gap: 0;
+        height: 28px;
+        flex: 1;
+        min-width: 0;
+        overflow: auto;
+        scrollbar-width: none;
+      }
+      #conditions > button {
+        flex: none;
+      }
+      #query {
+        min-width: 16px;
+        padding: 0 4px 0 0;
+        width: 100%;
+        font-size: 13px;
+        outline: none;
+      }
+      #query::placeholder {
+        color: #4a4a4a;
+      }
+      #query:focus::placeholder {
+        color: transparent;
+      }
+      #chips:empty {
+        display: none;
+      }
+      .chip {
+        background: #f2f2f2;
+        border-radius: 8px;
+        overflow: hidden;
+        gap: 0;
+        flex: none;
+      }
+      #bar .chip button,
+      #bar #add-filter {
+        border-radius: 0;
+        min-height: 20px;
+        font: 400 12px/20px var(--admin-type, system-ui);
+        padding: 0 4px 0 6px;
+        gap: 0;
+      }
+      .chip.editing:not(:has(em)) {
+        border-radius: 8px 2px 2px 8px;
+      }
+      .chip em {
+        font-style: normal;
+        padding: 0 6px 0 4px;
+        margin: 0 -4px 0 5px;
+        border-radius: 2px 0 0 2px;
+        box-shadow: -1px 0 white;
+        background: #d2f6fe;
+        color: #01246f;
+        transition: background-color 0.2s cubic-bezier(0.42, 0, 0.58, 1);
+      }
+      .chip.editing em {
+        background: #a0e5f7;
+      }
+      #bar .chip .remove {
+        width: 0;
+        padding: 0;
+        overflow: hidden;
+        background: #d2f6fe;
+        color: #001b53;
+      }
+      #bar .chip .remove svg {
+        flex: none;
+        width: 8px;
+        height: 8px;
+        stroke-width: 2.6;
+      }
+      .chip:is(:hover, :focus-within) :is(em, .remove) {
+        background: #b2e9f6;
+        color: #001b53;
+      }
+      #bar .chip:is(:hover, :focus-within) .remove {
+        width: 14px;
+        padding-right: 6px;
+      }
+      #bar #add-filter {
+        width: 20px;
+        padding: 0;
+        color: #666;
+      }
+      #bar:focus-within {
+        outline: none;
+      }
+
+      #total {
+        width: 1px;
+        height: 1px;
+        position: absolute;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      #bar button.icon {
+        color: #505050;
+        flex: none;
+      }
+      #save {
+        width: 52px;
+      }
+      #save-actions {
+        display: none;
+      }
+      #view-actions {
+        width: 180px;
+      }
+      #columns button {
+        font-weight: 500;
+        font-size: 12px;
+        line-height: 18px;
+        letter-spacing: normal;
+        gap: 3px;
+        white-space: normal;
+        text-align: left;
+        width: 100%;
+      }
+      #head [data-sort]:hover {
+        background: transparent;
+        color: #111;
+      }
+      #head [data-sort]:not([data-active]):not(:hover) svg {
+        visibility: hidden;
+      }
+      #head [data-sort]:not([data-active]) svg {
+        width: 0;
+      }
+      #head [data-sort]:not([data-active]):hover svg {
+        width: 11px;
+      }
+      #rows .numeric {
+        justify-content: end;
+        padding-inline-end: 25px;
+        position: relative;
+      }
+      #rows .grid .more::after {
+        content: "";
+        position: absolute;
+        right: 7px;
+        top: calc(50% - 8px);
+        width: 16px;
+        height: 16px;
+        background: currentColor;
+        mask: var(--disclose) center / 16px no-repeat;
+        opacity: 0;
+        transition: opacity 0.1s ease;
+      }
+      #rows .grid:is(:hover, :focus-within) .more::after {
+        opacity: 1;
+      }
+      #rows .numeric button {
+        justify-content: end;
+        letter-spacing: -0.13px;
+        font: inherit;
+      }
+      #rows .icon {
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.1s ease;
+        color: #606060;
+      }
+      #rows .grid:is(:hover, :focus-within) .icon,
+      #table.overflowing #rows .icon {
+        opacity: 1;
+      }
+      #rows .out {
+        color: #ce1f18;
+      }
+      #rows .grid {
+        line-height: 20px;
+      }
+      #rows .grid > :not(:first-child, :nth-child(2), :last-child) {
+        padding-block: 6px;
+      }
+      #table input:not(#only)[type="checkbox"] {
+        appearance: none;
+        width: 14px;
+        height: 14px;
+        margin: 1px;
+        border-radius: 4px;
+        background: white;
+        translate: 3px 0;
+        display: grid;
+        place-items: center;
+        box-shadow:
+          0 2px 3px -1px #0000000a,
+          0 3px 4px -1.5px #0000000a,
+          0 0 0 1px #00000033;
+      }
+      #table input:not(#only)[type="checkbox"]:is(:checked, :indeterminate) {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        border-radius: 5px;
+        background: #101010;
+        color: white;
+        box-shadow:
+          0 1px 1px -0.5px #00000021,
+          inset 0 0 0 0.5px #00000066,
+          inset 0 1.5px 2px -1px #ffffff6b;
+      }
+      #table input:not(#only):checked:before {
+        content: "";
+        width: 8px;
+        height: 4px;
+        border: solid;
+        border-width: 0 0 1.6px 1.6px;
+        transform: translateY(-1px) rotate(-45deg);
+      }
+      #table input:not(#only):indeterminate:before {
+        content: "";
+        width: 10px;
+        height: 2px;
+        background: #ffffffbf;
+      }
+      #filters,
+      #views,
+      #display-menu,
+      #order {
+        border: 0;
+        border-radius: 16px;
+        box-shadow: var(--menu);
+        scrollbar-width: thin;
+        font: 400 13px/20px var(--admin-type, system-ui);
+      }
+      [popover]:popover-open,
+      #order:not([hidden]) {
+        animation: menu-in 0.25s cubic-bezier(0.19, 0.91, 0.38, 1);
+      }
+      :is(#display-menu, #page-menu, #view-actions) {
+        transform-origin: top right;
+      }
+      #views:popover-open,
+      #filters:popover-open {
+        animation: appear 0.1s cubic-bezier(0.25, 0.1, 0.25, 1);
+      }
+      @keyframes menu-in {
+        from {
+          opacity: 0;
+          scale: 0.95;
+        }
+      }
+      @keyframes appear {
+        from {
+          opacity: 0;
+        }
+      }
+      #views {
+        width: 188px;
+      }
+      #more-menu {
+        width: auto;
+        font: 400 13px/20px var(--admin-type, system-ui);
+      }
+      #more-menu button {
+        min-height: 32px;
+        padding: 4px 14px 4px 4px;
+        gap: 4px;
+        font: inherit;
+        letter-spacing: -0.13px;
+      }
+      #more-menu button:is(:hover, :focus-visible) {
+        background: #00000014;
+      }
+      .app-tile {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        display: grid;
+        place-items: center;
+        background: #f3f3f3;
+        box-shadow: inset 0 0 0 1px #00000014;
+        color: #4a4a4a;
+      }
+      #filters {
+        max-height: min(292px, 50dvh);
+        letter-spacing: -0.13px;
+        scrollbar-width: auto;
+      }
+      #filters::-webkit-scrollbar {
+        width: 16px;
+      }
+      #filters::-webkit-scrollbar-thumb {
+        border: 6px solid transparent;
+        border-radius: 20px;
+        background: #a6a6a6 padding-box;
+      }
+      #filters::-webkit-scrollbar-thumb:hover {
+        background-color: #8c8c8c;
+      }
+      #filters:not([data-field]) {
+        width: 316px;
+      }
+      #filters[data-field] {
+        width: 200px;
+      }
+      :is(#filters, #display-menu, #views) button {
+        font: inherit;
+        min-height: 28px;
+        padding: 0 8px;
+        letter-spacing: inherit;
+        border-radius: 12px;
+        gap: 6px;
+      }
+      :is(#filters, #order, #views) button:is(:hover, :focus-visible, .current) {
+        background: #f5f5f5;
+      }
+      #views button {
+        position: relative;
+        padding: 4px 32px 4px 4px;
+        gap: 8px;
+      }
+      #views button:is(:hover, :focus-visible) {
+        background: #00000014;
+      }
+      #views button > svg {
+        margin: 2px;
+      }
+      #views [aria-selected="false"] > svg {
+        visibility: hidden;
+      }
+      #views [aria-selected="true"] {
+        font-weight: 600;
+      }
+      #views i {
+        position: absolute;
+        right: 2px;
+        width: 24px;
+        height: 24px;
+        padding: 2px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+      }
+      #views i:hover {
+        background: #00000014;
+      }
+      #filters[data-field] button:has(.tick) {
+        padding-inline-start: 6px;
+      }
+      #filters button kbd {
+        display: none;
+        margin-left: auto;
+        box-shadow: inset 0 0 0 1px #0001;
+        background: #00000006;
+        border-radius: 6px;
+        min-width: 57px;
+        padding: 1px 6px;
+        font: 12px/18px var(--admin-type, system-ui);
+        color: #555;
+      }
+      #filters .current kbd,
+      #filters button:hover kbd {
+        display: block;
+      }
+      #filters .tick {
+        width: 16px;
+        height: 16px;
+        flex: none;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        display: grid;
+        place-items: center;
+      }
+      #filters [aria-selected="true"] .tick {
+        background: #171717;
+        color: white;
+        border-color: #171717;
+      }
+      [popover] hr {
+        border: 0;
+        border-top: 1px solid #eee;
+        margin: 4px -4px;
+      }
+      #display-menu {
+        width: 276px;
+        padding: 8px 6px;
+        overflow: visible;
+      }
+      @media (max-height: 500px) {
+        #display-menu {
+          max-height: 60dvh;
+          overflow: auto;
+        }
+      }
+      #display-menu .setting {
+        display: flex;
+        align-items: center;
+        padding: 0 0 0 2px;
+        margin-bottom: 2px;
+        min-height: 24px;
+        gap: 6px;
+      }
+      #display-menu .setting > svg {
+        margin: 2px;
+      }
+      #display-menu label.setting {
+        padding-right: 4px;
+      }
+      #display-menu .setting > *:last-child {
+        margin-left: auto;
+      }
+      #display-menu #sort-key {
+        width: auto;
+        min-width: 76px;
+        gap: 0;
+        padding: 2px 0 2px 6px;
+        min-height: 24px;
+        border-radius: 8px;
+        justify-content: space-between;
+        letter-spacing: normal;
+      }
+      #display-menu #sort-key svg {
+        margin: 2px;
+      }
+      #display-menu #sort-key:hover {
+        background: #00000014;
+      }
+      #display-menu #sort-key[aria-expanded="true"] {
+        background: #00000021;
+      }
+      #order {
+        position: fixed;
+        z-index: 5;
+        width: max-content;
+        min-width: 142px;
+        padding: 4px;
+        background: white;
+        max-height: 70dvh;
+        overflow: auto;
+      }
+      #order button {
+        padding-inline: 6px;
+        letter-spacing: -0.01em;
+      }
+      #order i {
+        display: grid;
+        place-items: center;
+        width: 16px;
+        height: 16px;
+      }
+
+      #display-menu p {
+        padding: 0 0 0 4px;
+        margin-bottom: 6px;
+        color: var(--muted);
+      }
+      #display-menu hr {
+        margin: 8px -6px;
+        border: 0;
+        border-top: 1px solid #f2f2f2;
+      }
+      #column-options > div {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 24px;
+        padding: 2px 2px 2px 0;
+        margin-bottom: 2px;
+        border-radius: 8px;
+      }
+      #column-options button {
+        min-height: 20px;
+        padding: 0;
+        flex: 1;
+      }
+      #column-options .handle {
+        flex: none;
+        width: 20px;
+        display: grid;
+        place-items: center;
+        cursor: grab;
+      }
+      #column-options [aria-pressed="false"] {
+        color: #505050;
+      }
+      #column-options [aria-pressed="false"] svg {
+        color: #606060;
+      }
+      #column-options button[aria-pressed="true"] {
+        background: none;
+      }
+      #column-options button[aria-pressed] svg {
+        margin: 0 2px 0 auto;
+      }
+      #column-options .target {
+        box-shadow: 0 -2px #3276e5;
+      }
+      #save-view {
+        height: fit-content;
+      }
+      #view-form {
+        height: auto;
+      }
+      #view-form input {
+        flex: 1;
+        min-width: 0;
+        outline: none;
+      }
+      #order hr {
+        margin: 4px -4px;
+      }
+      #order button[aria-checked="true"] {
+        font-weight: 550;
+      }
+      #view-form label {
+        margin: 0 20px 3px;
+      }
+      #view-form label span {
+        margin-top: 5px;
+        display: flex;
+        align-items: center;
+        box-shadow: var(--ring);
+        padding: 4px 10px;
+        border-radius: 11px;
+        gap: 10px;
+      }
+      #view-form span:focus-within {
+        outline: 2px solid #528bff;
+      }
+      #name {
+        height: 24px;
+        flex: 1;
+        outline: none;
+        border: none;
+      }
+      #view-form small {
+        color: #666;
+        font-size: 12px;
+      }
+      #view-form .primary {
+        min-width: 52px;
+      }
+      #view-form .primary:disabled {
+        opacity: 0.18;
+      }
+      @media (max-width: 767px) {
+        #customize {
+          display: none;
+        }
+        :is(#views, #order, #filters) button {
+          min-height: 36px;
+          font-size: 15px;
+        }
+        #display-menu {
+          height: 85px;
+        }
+        #display-menu .setting {
+          min-height: 36px;
+          font-size: 15px;
+        }
+        #filters,
+        #filters[data-field] {
+          width: 268px;
+          max-height: min(292px, 50dvh);
+        }
+        #filters button kbd,
+        #filters button.current kbd,
+        #filters button:hover kbd {
+          display: none;
+        }
+        #conditions {
+          gap: 2px;
+        }
+        #query {
+          height: 40px;
+          font-size: 16px;
+        }
+
+        #bar {
+          padding: 4px;
+        }
+        #bar #save,
+        #bar #reset {
+          display: none;
+        }
+        #bar {
+          padding: 4px;
+        }
+        #bar #save-actions {
+          display: flex;
+        }
+        #conditions {
+          height: 40px;
+          margin-right: 6px;
+        }
+        #bar > svg {
+          margin: 0 2px 0 8px;
+        }
+      }
+      @media (max-width: 489px) {
+        #metrics {
+          padding: 4px 0 0;
+        }
+        #signals {
+          border: 0;
+          padding: 8px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body data-page="products">
+    <main>
+      <header>
+        <button disabled class="pill" aria-label="Products"><i data-icon="back"></i><i data-icon="tag"></i></button>
+        <h1>Products</h1>
+        <button aria-disabled="true" class="wide pill"><i data-icon="view"></i>View as</button>
+        <button aria-disabled="true" class="wide pill">Import</button>
+        <button id="export" data-probe="export" class="wide pill">Export</button>
+        <button class="wide pill trail" data-menu="more-menu" aria-haspopup="menu" aria-expanded="false">
+          More actions<i data-icon="down"></i>
+        </button>
+        <button class="compact icon pill" aria-label="Page actions" data-probe="actions" data-menu="page-menu">
+          <i data-icon="more"></i>
+        </button>
+        <button class="primary" aria-disabled="true" aria-label="Add product">
+          <i data-icon="plus"></i><span class="wide">Product</span>
+        </button>
+      </header>
+      <section id="metrics" data-probe="metrics" aria-label="Product metrics">
+        <button id="period" data-menu="period-menu"></button>
+        <div class="phone line" id="periods"></div>
+        <div id="signals"></div>
+      </section>
+      <div id="bar" data-probe="bar">
+        <button id="view" data-menu="views" aria-haspopup="listbox"></button>
+        <i data-icon="search"></i>
+        <div id="conditions">
+          <div id="chips"></div>
+          <button id="add-filter" class="icon" aria-label="Add filter" hidden><i data-icon="add"></i></button>
+          <input
+            type="text"
+            autocomplete="off"
+            id="query"
+            data-probe="query"
+            placeholder="Search and filter"
+            aria-label="Search and filter"
+            role="combobox"
+            aria-controls="filters"
+            aria-expanded="false"
+          />
+        </div>
+        <span id="total" role="status"></span>
+        <button id="clear-query" aria-label="Clear search and filters" hidden class="icon">
+          <i data-icon="clear"></i>
+        </button>
+        <button class="icon" id="display" data-menu="display-menu" aria-label="Display options">
+          <i data-icon="display"></i>
+        </button>
+        <button id="reset" class="icon" aria-label="Reset" hidden><i data-icon="undo"></i></button
+        ><button id="save" hidden>Save</button>
+        <button class="icon" aria-label="View actions" id="save-actions" data-menu="view-actions" hidden>•••</button>
+      </div>
+      <section id="table" role="table" aria-label="Products">
+        <div id="head" data-probe="head">
+          <div id="columns">
+            <div role="row" class="grid">
+              <label role="columnheader"><input type="checkbox" id="all" aria-label="Select all on this page" /></label>
+              <span role="columnheader"></span>
+              <div role="columnheader"><button data-sort="0">Product</button></div>
+              <span role="columnheader">Status</span>
+              <div role="columnheader"><button data-sort="1">Inventory</button></div>
+              <span role="columnheader">Category</span><span role="columnheader">Channels</span
+              ><span role="columnheader">Catalogs</span>
+              <div role="columnheader"><button data-sort="2">Product type</button></div>
+              <div role="columnheader"><button data-sort="3">Vendor</button></div>
+              <span role="columnheader"></span>
+            </div>
+          </div>
+          <div id="bulk" class="line" hidden>
+            <label><input id="master" type="checkbox" aria-label="Select all on this page" /></label>
+            <button id="count" data-menu="count-menu"></button>
+            <button class="wide" aria-disabled="true">Bulk edit</button>
+            <button class="wide" aria-disabled="true">Set as draft</button>
+            <button id="bulk-actions" class="icon" aria-label="Actions" data-menu="bulk-menu">
+              <i data-icon="more"></i>
+            </button>
+            <label class="projection"
+              ><input id="only" type="checkbox" role="switch" aria-label="Show all selected" /><span
+                >Show all selected</span
+              ></label
+            >
+          </div>
+        </div>
+        <div id="rows" role="rowgroup" tabindex="0"></div>
+      </section>
+      <section id="empty" hidden>
+        <i data-icon="search"></i><strong>No products found</strong>
+        <p>Try a shorter name or remove a filter.</p>
+        <button id="clear" class="pill">Clear search</button>
+      </section>
+      <div id="page-menu" popover>
+        <button disabled>View as</button>
+        <button disabled>Import</button>
+        <button id="mobile-export">Export</button>
+        <hr />
+        <button disabled>More actions</button>
+      </div>
+      <div id="period-menu" popover></div>
+      <div id="definition" popover></div>
+      <div id="view-actions" popover>
+        <button id="reset-mobile">Reset view</button><button id="save-mobile">Save view as</button>
+      </div>
+      <div id="more-menu" popover role="menu" aria-label="More actions">
+        <button role="menuitem">
+          <span class="app-tile" aria-hidden="true"><i data-icon="mail"></i></span>Create email campaign
+        </button>
+      </div>
+      <div id="views" popover role="listbox" aria-label="Views"></div>
+      <div id="filters" popover role="listbox" aria-label="Filters"></div>
+      <div id="display-menu" popover>
+        <div class="setting">
+          <i data-icon="sort"></i>Sort by<button
+            data-stay
+            id="sort-key"
+            aria-expanded="false"
+            aria-controls="order"
+          ></button>
+        </div>
+        <div id="order" role="menu" aria-label="Sort products" hidden></div>
+        <label class="setting" for="archived"
+          ><i data-icon="archive"></i>Hide archived<input id="archived" type="checkbox" role="switch"
+        /></label>
+        <section id="customize">
+          <hr />
+          <p>Columns</p>
+          <div id="column-options"></div>
+        </section>
+      </div>
+      <div id="channels" popover></div>
+      <div id="count-menu" popover>
+        <button id="pick">Select all results</button>
+        <button id="unpick">Clear selection</button>
+        <button id="toggle-only">Show selected only</button>
+      </div>
+      <div id="bulk-menu" popover>
+        <button aria-disabled="true">Bulk edit</button><button disabled>Set as draft</button>
+        <button id="clear-checked">Clear selection</button>
+      </div>
+      <dialog data-probe="dialog" aria-labelledby="title">
+        <form id="export-form">
+          <div class="line">
+            <h2 id="title">Export products</h2>
+            <button class="pill icon" id="close" type="button" aria-label="Close" autofocus>
+              <i data-icon="close"></i>
+            </button>
+          </div>
+          <div id="choices">
+            <p>
+              This CSV file can update all product details except inventory quantities. To update inventory quantities
+              across several locations, use the <button type="button" class="link">CSV file for inventory</button> or
+              the <button type="button" class="link">bulk editor</button>.
+            </p>
+            <fieldset>
+              <legend>Export</legend>
+              <label><input type="radio" name="scope" value="Current page" checked />Current page</label>
+              <label><input type="radio" name="scope" value="All products" />All products</label>
+              <label><input type="radio" name="scope" value="Selected products" id="selected" /><span></span></label>
+              <label><input type="radio" name="scope" value="Matching results" id="matching" /><span></span></label>
+            </fieldset>
+            <fieldset>
+              <legend>Export as</legend>
+              <label
+                ><input type="radio" name="format" value="Spreadsheet CSV" checked />CSV for Excel, Numbers, or other
+                spreadsheet programs</label
+              >
+              <label><input type="radio" name="format" value="Plain CSV" />Plain CSV file</label>
+            </fieldset>
+            <p class="learn"><button type="button" class="link">Learn more</button> about exporting products.</p>
+          </div>
+          <footer>
+            <button type="button" id="cancel" class="pill">Cancel</button
+            ><button class="primary"><i data-icon="export"></i>Export products</button>
+          </footer>
+        </form>
+      </dialog>
+      <div id="summary" class="line" hidden>
+        <span role="status"></span><button aria-label="Dismiss" class="icon"><i data-icon="close"></i></button>
+      </div>
+    </main>
+    <dialog id="save-view" aria-labelledby="save-title">
+      <form id="view-form">
+        <div class="line">
+          <h2 id="save-title">Save view as</h2>
+          <button class="pill icon" type="button" aria-label="Close save view"><i data-icon="close"></i></button>
+        </div>
+        <label
+          >View name<span
+            ><input id="name" autocomplete="off" required maxlength="40" autofocus /><small>0/40</small></span
+          ></label
+        >
+        <footer>
+          <button type="button" class="pill">Discard</button><button class="primary" disabled>Save</button>
+        </footer>
+      </form>
+    </dialog>
+    <script>
+      const $ = (selector) => document.querySelector(selector);
+      const $$ = (selector) => [...document.querySelectorAll(selector)];
+      /** @attribution Shopify Admin Products, view editor and display options (interaction inspiration) */
+      const paths = {
+        pair: "M4 5l4-4 4 4M4 11l4 4 4-4",
+        select: "M4.75 5.5 8 3l3.25 2.5M4.75 10 8 12.5l3.25-2.5",
+        disclose: "M5 7l3 3 3-3",
+        back: "M10 4 6 8l4 4",
+        ascending: "M8 14V2L4 6M8 2l4 4",
+        descending: "M8 2v12l-4-4M8 14l4-4",
+        check: "M4.5 8.75 7 11.5l4.5-6",
+        add: "M14 8a6 6 0 1 1-12 0 6 6 0 1 1 12 0M5 8h6M8 5v6",
+        clear: "M14 8a6 6 0 1 1-12 0 6 6 0 1 1 12 0M6 6l4 4M6 10l4-4",
+        undo: "M3 4h7q4 0 4 4M5 1 2 4l3 3M13 12H6q-4 0-4-4M11 9l3 3-3 3",
+        archive:
+          "M1.75 1.75h12.5v3.5H1.75zM2.75 5.25v7.5q0 1.5 1.5 1.5h7.5q1.5 0 1.5-1.5v-7.5M8 7.75v4M6.25 10 8 11.75 9.75 10",
+        grip: "M8 3.2h0M12 3.2h0M8 8h0M12 8h0M8 12.8h0M12 12.8h0",
+        hidden: "M1 8Q5 2 10 4M6 12q4 2 9-4l-2-2M2 14 14 2",
+        date: "M4.67.67v1.33m6.66-1.33v1.33M4.67 2h6.66q3.34 0 3.34 3.33v6q0 3.34-3.34 3.34H4.67q-3.34 0-3.34-3.34v-6Q1.33 2 4.67 2ZM1.33 6.33h13.34",
+        tag: "M3 9 6.7 2.8Q7.3 1.7 9 1.8l3.5.6q1.5.4 1.3 1.9l-.2 3.2q0 .9-.6 1.8l-2.6 4.1q-.8 1.2-2 .6l-5-3q-1-.7-.4-2ZM10.4 5h.15",
+        down: "M3.75 7 8 11.25 12.25 7",
+        view: "M1.6 8q2.6-4.6 6.4-4.6t6.4 4.6q-2.6 4.6-6.4 4.6T1.6 8ZM9.3 8a1.3 1.3 0 1 1-2.6 0 1.3 1.3 0 1 1 2.6 0",
+        more: "M3 8h.4M8 8h.4M13 8h.4",
+        export:
+          "M2 10v2.5q0 1.75 1.75 1.75h8.9q1.75 0 1.75-1.75V10M6.2 8.85V6.25Q6.2 4 8.45 4h4.8M9.85.75 13.25 4l-3.4 3.25",
+        mail: "M3 4.5h10q.75 0 .75.75v5.5q0 .75-.75.75H3q-.75 0-.75-.75v-5.5Q2.25 4.5 3 4.5ZM2.5 5 8 9l5.5-4",
+        plus: "M8 3.75v8.5M3.75 8h8.5",
+        search: "M11 6.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 1 1 9 0M10 10l4 4",
+        display: "M4 2h8q2 0 2 2v8q0 2-2 2H4q-2 0-2-2V4q0-2 2-2M6 2v12m4 0V2",
+        filter: "M2 4h12M4 8h8M6 12h4",
+        close: "M4 4l8 8M4 12l8-8",
+        preview: "M1 8Q8-2 15 8Q8 18 1 8ZM10 8a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
+        sort: "M5 10.5V2.5M2.75 4.75 5 2.5l2.25 2.25M10.5 5.5v8M8.25 11.25l2.25 2.25 2.25-2.25",
+      };
+      function icon(name, size = 16) {
+        return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="${{ more: 2.4, date: 2, grip: 2.5 }[name] ?? 1.5}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
+      }
+      $$("[data-icon]").forEach((node) => (node.outerHTML = icon(node.dataset.icon, node.closest("#empty") ? 36 : 16)));
+
+      const products = [
+        ["Apricot linen dinner napkins, set of four", "Active", 24, "Napkins", "Fallow", "#d5896c"],
+        ["Bay linen throw", "Active", 0, "Throws", "Dune", "#819c94"],
+        ["Cedar striped linen cushion cover", "Draft", null, "Cushions", "Fallow", "#975646"],
+        ["Clay linen tablecloth", "Active", 16, "Tablecloths", "Dune", "#b77152"],
+        ["Cloud linen duvet cover", "Active", 9, "Bedding", "Tarn", "#adb4c6"],
+        ["Dawn linen pillowcases", "Draft", 34, "Bedding", "Tarn", "#dfa59c"],
+        ["Dune washed linen fitted sheet", "Active", 12, "Bedding", "Tarn", "#cfb587"],
+        ["Fern linen runner", "Active", 52, "Runners", "Fallow", "#677e58"],
+        ["Fig linen tea towel", "Active", 8, "Tea towels", "Dune", "#89556e"],
+        ["Flax linen napkins", "Archived", 0, "Napkins", "Fallow", "#c5b391"],
+        ["Harbor linen cushion", "Active", 7, "Cushions", "Tarn", "#537084"],
+        ["Lake linen coverlet", "Active", 39, "Bedding", "Dune", "#759099"],
+        ["Meadow linen throw", "Draft", null, "Throws", "Dune", "#9aab79"],
+        ["Oatmeal linen curtains with hidden loops", "Active", 13, "Curtains", "Tarn", "#c4ad95"],
+        ["Poppy linen runner", "Active", 2, "Runners", "Fallow", "#ba5645"],
+        ["Reed linen apron", "Active", 30, "Aprons", "Dune", "#6c7359"],
+        ["Willow cotton blanket", "Active", 21, "Blankets", "Tarn", "#897666"],
+      ];
+      function swatch(color, index) {
+        return `<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+<rect width="36" height="36" rx="10" fill="#f6f3ef"/>
+<g transform="rotate(${((index % 5) - 2) * 6} 18 18)">
+<rect x="6" y="10" width="24" height="19" rx="3" fill="#0002"/>
+<rect x="6" y="8" width="24" height="19" rx="3" fill="${color}"/>
+<path d="M7 23h22v3H7Z" fill="#0002"/>
+<path d="M11 8v15m3-15v15M6 19h24" stroke="white" opacity=".55" stroke-width="${(index % 3) + 1}"/>
+<path d="M7 24h21" stroke="#fff6" stroke-dasharray="1 1"/>
+</g><rect x=".5" y=".5" width="35" height="35" rx="9.5" fill="none" stroke="#00000014"/></svg>`;
+      }
+      const rows = $("#rows");
+      const category = (type) => (type === "Aprons" || type === "Bedding" ? type : "Linens");
+      const catalogs = ["Region", "B2B", "Company location", "Channel", "Retail", "Unassigned"].map(
+        (group) => group + " catalog",
+      );
+      const catalogNames = ["Europe", "Wholesale", "North", "Web", "City", "Sample"];
+      const catalogFor = (id) => (products[id][1] === "Active" ? id % catalogs.length : -1);
+      products.forEach(([name, status, stock, type, vendor, color], id) => {
+        const live = status === "Active";
+        rows.insertAdjacentHTML(
+          "beforeend",
+          `<div class="grid" role="row" data-probe="row">
+<label role="cell"><input type="checkbox" aria-label="Select ${name}"></label>
+<span role="cell">${swatch(color, id)}</span>
+<strong role="cell">${name}</strong>
+<span role="cell"><small class="${status}">${status}</small></span>
+<span role="cell" class="${stock === 0 ? "out" : ""}">${stock === null ? "Inventory not tracked" : stock + " in stock"}</span>
+<span role="cell">${category(type)}</span>
+<span role="cell" class="numeric${live ? " more" : ""}">${live ? '<button data-menu="channels" aria-label="2 sales channels">2</button>' : 0}</span>
+<span role="cell" class="numeric${live ? " more" : ""}">${+live}</span>
+<span role="cell">${type}</span>
+<span role="cell">${vendor}</span>
+<span role="cell"><button class="icon" disabled aria-label="Preview ${name}">${icon("preview")}</button></span>
+</div>`,
+        );
+      });
+      const query = $("#query"),
+        only = $("#only"),
+        all = $("#all"),
+        master = $("#master");
+      const entries = [...rows.children],
+        checks = $$("#rows input");
+      const views = new Map();
+      const publishingErrors = new Set([4, 8]);
+      const fields = {
+        Vendor: (id) => products[id][4],
+        Tag: (id) => (products[id][0].includes("cotton") ? "Cotton" : "Linen"),
+        Status: (id) => products[id][1],
+        Category: (id) => category(products[id][3]),
+        "Sales channel": (id) => (products[id][1] === "Active" ? ["Online Store", "Point of Sale"] : []),
+        ...Object.fromEntries(
+          catalogs.map((key, index) => [key, (id) => (catalogFor(id) === index ? [catalogNames[index]] : [])]),
+        ),
+        Type: (id) => products[id][3],
+        Collection: (id) => (products[id][3] === "Bedding" ? "Bedroom" : "Everyday"),
+        "Publishing errors": (id) => (publishingErrors.has(id) ? "With errors" : "Without errors"),
+        "Gift card": () => "No",
+        "EU Deforestation Regulation (EUDR)": () => "Unspecified",
+        "Combined listings": () => "Standalone",
+        App: (id) => (id < 6 ? "Importer" : "Manual"),
+      };
+      const sortKeys = [
+        "Product title",
+        "Inventory",
+        "Product type",
+        "Vendor",
+        "Created",
+        "Updated",
+        "Publishing error",
+      ];
+      const sortValue = [
+        (id) => products[id][0],
+        (id) => products[id][2] ?? -1,
+        fields.Type,
+        fields.Vendor,
+        (id) => -id,
+        (id) => (id * 7) % 12,
+        (id) => Number(publishingErrors.has(id)),
+      ];
+      const columnLabels = [
+        "Status",
+        "Inventory",
+        "Category",
+        "Channels",
+        "Catalogs",
+        "Product type",
+        "Vendor",
+        "Price",
+        "SKU",
+        "Created",
+        "Updated",
+      ];
+      const tracks = [
+        "minmax(74px,1fr)",
+        "162px",
+        "minmax(72px,1fr)",
+        "minmax(83px,1fr)",
+        "minmax(80px,1fr)",
+        "minmax(102px,1fr)",
+        "151px",
+        "104px",
+        "112px",
+        "128px",
+        "128px",
+      ];
+      const defaultColumns = columnLabels.map((_, i) => ({ id: i, visible: i < 7 }));
+      for (const label of ["All", "Active", "Draft", "Archived"]) {
+        views.set(label, {
+          base: label,
+          conditions: [],
+          term: "",
+          archived: false,
+          sort: 4,
+          direction: -1,
+          columns: defaultColumns,
+        });
+      }
+      let view = "All",
+        conditions = [],
+        sort = 4,
+        direction = -1,
+        columns = structuredClone(defaultColumns);
+      let editing = null;
+      let committedQuery = "";
+      let matches = [],
+        shown = [],
+        selected = [];
+      const snapshotView = () => ({
+        base: views.get(view).base,
+        conditions,
+        term: query.value,
+        archived: $("#archived").checked,
+        sort,
+        direction,
+        columns,
+      });
+      function filtered() {
+        return Boolean(
+          query.value.trim() || views.get(view).base !== "All" || conditions.length || $("#archived").checked,
+        );
+      }
+      function showView(name) {
+        view = name;
+        const saved = structuredClone(views.get(name));
+        ({ conditions, sort, direction, columns } = saved);
+        $("#archived").checked = saved.archived;
+        query.value = saved.term;
+        applyColumns();
+        sortRows();
+        refresh();
+      }
+      function accepts(id) {
+        return conditions.every(({ field, values, exclude }) => {
+          const actual = fields[field](id);
+          return (
+            values.some((value) => (Array.isArray(actual) ? actual.includes(value) : actual === value)) !== exclude
+          );
+        });
+      }
+      function drawBar() {
+        const dirty = !!editing || JSON.stringify(snapshotView()) !== JSON.stringify(views.get(view));
+        $("#save-actions").hidden = $("#reset").hidden = $("#save").hidden = !dirty;
+        $("#view").innerHTML = "<span></span>" + icon("select");
+        $("#view span").textContent = view;
+        $("#clear-query").hidden = !(query.value || editing);
+        $("#add-filter").hidden = !editing?.values.length;
+        query.placeholder = conditions.length || editing ? "" : "Search and filter";
+        $("#chips").replaceChildren();
+        for (const spec of [...conditions.filter((c) => c.field !== editing?.field), ...(editing ? [editing] : [])]) {
+          const chip = document.createElement("span");
+          chip.className = "chip" + (spec === editing ? " editing" : "");
+          const edit = document.createElement("button");
+          edit.textContent = spec.field + (spec.exclude ? " is not" : " is");
+          if (spec.values.length) {
+            const value = document.createElement("em");
+            value.textContent = spec.values.join(", ");
+            edit.append(value);
+          }
+          edit.onclick = () => begin(spec.field);
+          chip.append(edit);
+          if (spec !== editing) {
+            const drop = document.createElement("button");
+            drop.className = "remove";
+            drop.ariaLabel = "Remove " + spec.field;
+            drop.innerHTML = icon("close", 11);
+            drop.onclick = () => {
+              conditions = conditions.filter((c) => c !== spec);
+              refresh();
+              query.focus();
+            };
+            chip.append(drop);
+          }
+          $("#chips").append(chip);
+        }
+        if (editing) $("#conditions").scrollLeft = $("#conditions").scrollWidth;
+      }
+      function render() {
+        const term = query.value.trim().toLowerCase();
+        matches = products.flatMap(([name, state, , type, vendor], id) => {
+          const base = views.get(view).base;
+          if (base !== "All" && state !== base) return [];
+          if (!accepts(id)) return [];
+          if ($("#archived").checked && state === "Archived") return [];
+          return [name, state, type, vendor].some((value) => value.toLowerCase().includes(term)) ? [id] : [];
+        });
+        selected = checks.flatMap((check, id) => (check.checked ? [id] : []));
+        if (!selected.length) only.checked = false;
+        shown = only.checked ? selected : matches;
+        entries.forEach((entry, id) => {
+          entry.hidden = !shown.includes(id);
+          entry.ariaSelected = String(selected.includes(id));
+        });
+        $("#columns").hidden = !!selected.length;
+        $("#bulk").hidden = !selected.length;
+        const checkedOnPage = shown.filter((id) => checks[id].checked).length;
+        for (const box of [all, master]) {
+          box.checked = shown.length > 0 && checkedOnPage === shown.length;
+          box.indeterminate = checkedOnPage > 0 && !box.checked;
+        }
+        $("#count").innerHTML = (only.checked ? "Showing " : "") + selected.length + " selected " + icon("down", 13);
+        $("#toggle-only").textContent = only.checked ? "Show all results" : "Show selected only";
+        $("#table").hidden = !shown.length;
+        $("#empty").hidden = !!shown.length;
+        drawBar();
+        $("#total").textContent =
+          filtered() || only.checked ? shown.length + " result" + (shown.length === 1 ? "" : "s") : "";
+      }
+      function selectRows(ids, value) {
+        ids.forEach((id) => (checks[id].checked = value));
+        render();
+      }
+      function refresh() {
+        rows.scrollLeft = 0;
+        $("main").scrollTop = 0;
+        render();
+      }
+      function reset() {
+        dismiss(false);
+        showView("All");
+        query.focus();
+      }
+      rows.onscroll = () => ($("#columns").scrollLeft = rows.scrollLeft);
+      rows.onchange = only.onchange = render;
+      all.onchange = master.onchange = (event) => {
+        selectRows(shown, event.target.checked);
+        (selected.length ? master : all).focus();
+      };
+      $("#pick").onclick = () => selectRows(matches, true);
+      $("#unpick").onclick = $("#clear-checked").onclick = () => {
+        selectRows(selected, false);
+        all.focus();
+      };
+      $("#toggle-only").onclick = () => {
+        only.checked = !only.checked;
+        render();
+      };
+      $("#reset").onclick = () => showView(view);
+      $("#clear").onclick = reset;
+      $("#archived").onchange = refresh;
+      query.oninput = () => {
+        if (editing) {
+          buildOptions();
+          return;
+        }
+        dismiss(false);
+        refresh();
+      };
+      function sortRows() {
+        const compare = new Intl.Collator("en", { numeric: true });
+        const value = sortValue[sort];
+        const ordered = products
+          .map((_, i) => i)
+          .sort(
+            (a, b) =>
+              direction * (typeof value(a) === "number" ? value(a) - value(b) : compare.compare(value(a), value(b))),
+          );
+        ordered.forEach((id) => rows.append(entries[id]));
+        $$("[data-sort]").forEach((button) => {
+          const active = sort === Number(button.dataset.sort);
+          button.dataset.label ??= button.textContent.trim();
+          button.innerHTML = button.dataset.label + icon(active && direction === -1 ? "descending" : "ascending", 11);
+          button.toggleAttribute("data-active", active);
+          button.parentElement.ariaSort = active ? (direction === 1 ? "ascending" : "descending") : "none";
+        });
+        $("#sort-key").innerHTML = sortKeys[sort] + icon("select");
+        drawBar();
+      }
+      $$("[data-sort]").forEach(
+        (button) =>
+          (button.onclick = () => {
+            const next = Number(button.dataset.sort);
+            direction = next === sort ? -direction : 1;
+            sort = next;
+            sortRows();
+          }),
+      );
+      const order = $("#order"),
+        sortKey = $("#sort-key");
+      function closeOrder(focus = false) {
+        order.hidden = true;
+        sortKey.ariaExpanded = "false";
+        if (focus) sortKey.focus();
+      }
+      sortKey.onclick = () => {
+        if (!order.hidden) return closeOrder(true);
+        const directions =
+          sort === 4 || sort === 5
+            ? ["Oldest first", "Newest first"]
+            : sort === 1 || sort === 6
+              ? ["Low to high", "High to low"]
+              : ["A-Z", "Z-A"];
+        order.replaceChildren();
+        function choice(label, checked, select) {
+          const button = document.createElement("button");
+          button.setAttribute("role", "menuitemradio");
+          button.ariaChecked = String(checked);
+          button.dataset.stay = "";
+          button.innerHTML = (checked ? icon("check") : "<i></i>") + label;
+          button.onclick = () => {
+            select();
+            sortRows();
+            closeOrder(true);
+          };
+          order.append(button);
+        }
+        sortKeys.forEach((key, i) => choice(key, sort === i, () => (sort = i)));
+        order.append(document.createElement("hr"));
+        directions.forEach((name, i) => choice(name, direction === (i ? -1 : 1), () => (direction = i ? -1 : 1)));
+        sortKey.ariaExpanded = "true";
+        order.hidden = false;
+        const box = sortKey.getBoundingClientRect();
+        order.style.left = Math.max(8, Math.round(box.left + sortKey.offsetWidth) - order.offsetWidth) + "px";
+        order.style.top = Math.min(innerHeight - order.offsetHeight - 8, box.top + sortKey.offsetHeight + 4) + "px";
+        order.querySelector("[aria-checked=true]").focus({ preventScroll: true });
+      };
+      const columnMenu = $("#column-options");
+      const grids = [$("#columns .grid"), ...entries];
+      grids.forEach((grid, i) => {
+        for (const [index, label] of columnLabels.entries()) {
+          if (index >= 7) {
+            const cell = document.createElement("span");
+            cell.role = i ? "cell" : "columnheader";
+            if (i)
+              cell.textContent =
+                index === 7
+                  ? "$" + (12 + i * 2) + ".00"
+                  : index === 8
+                    ? "LIN-" + String(100 + i)
+                    : "Dec " + (index === 9 ? 18 - i : 19 + sortValue[5](i - 1)) + ", 2025";
+            else cell.textContent = label;
+            grid.insertBefore(cell, grid.lastElementChild);
+          }
+          const cell = grid.children[3 + index];
+          cell.dataset.column = index;
+          if (index === 3 || index === 4) cell.classList.add("numeric");
+        }
+      });
+      function applyColumns() {
+        const widths = columns.filter((c) => c.visible).map((c) => tracks[c.id]);
+        for (const grid of grids) {
+          grid.style.gridTemplateColumns = ["36px", "48px", "minmax(200px,2fr)", ...widths, "44px"].join(" ");
+          grid.style.minWidth = 328 + widths.reduce((sum, w) => sum + Number(w.match(/\d+/)[0]), 0) + "px";
+          for (const { id, visible } of columns) {
+            const cell = grid.querySelector('[data-column="' + id + '"]');
+            cell.hidden = !visible;
+            grid.insertBefore(cell, grid.lastElementChild);
+          }
+        }
+        columnMenu.replaceChildren();
+        for (const [index, column] of columns.entries()) {
+          const label = columnLabels[column.id];
+          const row = document.createElement("div");
+          row.dataset.column = column.id;
+          row.innerHTML =
+            '<button data-stay class="handle" draggable="true" aria-label="Move ' +
+            label +
+            '" title="Drag or use Alt + Up or Down">' +
+            icon("grip") +
+            '</button><button data-stay aria-pressed="' +
+            column.visible +
+            '">' +
+            label +
+            icon(column.visible ? "preview" : "hidden") +
+            "</button>";
+          function move(from, to) {
+            if (from < 0 || from >= columns.length || to < 0 || to >= columns.length || from === to) return;
+            columns.splice(to, 0, columns.splice(from, 1)[0]);
+            applyColumns();
+            columnMenu.children[to].firstChild.focus();
+          }
+          row.firstChild.ondragstart = (e) => e.dataTransfer.setData("application/x-admin-column", String(index));
+          row.ondragover = (e) => {
+            e.preventDefault();
+            row.classList.add("target");
+          };
+          row.ondragleave = () => row.classList.remove("target");
+          row.ondrop = (e) => {
+            e.preventDefault();
+            row.classList.remove("target");
+            const source = e.dataTransfer.getData("application/x-admin-column");
+            if (/^\d$/.test(source)) move(Number(source), index);
+          };
+          row.firstChild.onkeydown = (e) => {
+            if (!e.altKey || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
+            e.preventDefault();
+            e.stopPropagation();
+            move(index, index + (e.key === "ArrowUp" ? -1 : 1));
+          };
+          row.lastChild.onclick = () => {
+            column.visible = !column.visible;
+            applyColumns();
+            columnMenu.children[index].lastChild.focus();
+          };
+          columnMenu.append(row);
+        }
+        drawBar();
+      }
+      let menu, opener;
+      function dismiss(restore = true) {
+        if (!menu) return;
+        if (menu === filters) finishFilter();
+        if (menu.id === "display-menu") closeOrder();
+        menu.hidePopover();
+        opener.ariaExpanded = "false";
+        menu = null;
+        if (restore) opener.focus({ preventScroll: true });
+      }
+      function showMenu(button, panel, focus = true) {
+        const previous = menu;
+        dismiss(false);
+        if (panel === previous) return;
+        opener = button;
+        menu = panel;
+        button.ariaExpanded = "true";
+        panel.showPopover();
+        const box = button.getBoundingClientRect();
+        const x = ["display-menu", "page-menu", "view-actions"].includes(panel.id)
+          ? box.right - panel.offsetWidth
+          : box.left;
+        panel.style.left = Math.max(8, Math.min(x, innerWidth - panel.offsetWidth - 8)) + "px";
+        panel.style.top =
+          (box.bottom + panel.offsetHeight + 12 < innerHeight
+            ? box.bottom + (panel.id === "views" ? 5 : 4)
+            : Math.max(8, box.top - 4 - panel.offsetHeight)) + "px";
+        if (focus) panel.querySelector("button:enabled,input")?.focus();
+      }
+      $$("[popover]").forEach((panel) => {
+        panel.popover = "manual";
+        panel.addEventListener("click", (event) => {
+          const button = event.target.closest("button");
+          if (button && !button.hasAttribute("aria-disabled") && !button.hasAttribute("data-stay") && menu === panel)
+            dismiss();
+        });
+      });
+      document.addEventListener("pointerdown", (event) => {
+        if (!order.hidden && !order.contains(event.target) && !sortKey.contains(event.target)) closeOrder();
+        if (menu === filters && event.target.closest("#conditions")) return;
+        if (menu && !menu.contains(event.target) && !opener.contains(event.target)) dismiss(false);
+      });
+      document.addEventListener("focusin", (event) => {
+        if (menu === filters && event.target.closest("#conditions")) return;
+        if (menu && !menu.contains(event.target) && opener !== event.target) dismiss(false);
+      });
+      document.addEventListener("keydown", (event) => {
+        if (!menu) return;
+        if (event.key === "Escape") {
+          event.preventDefault();
+          if (menu === filters && editing) begin();
+          else if (!order.hidden) closeOrder(true);
+          else dismiss();
+        }
+        if (event.target.tagName !== "SELECT" && ["ArrowDown", "ArrowUp"].includes(event.key)) {
+          event.preventDefault();
+          const items = [...(order.hidden ? menu : order).querySelectorAll("button:enabled,input")].filter(
+            (el) => el.getClientRects().length,
+          );
+          const i = items.indexOf(document.activeElement);
+          items[(i + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length]?.focus();
+        }
+      });
+      $("main").onscroll = () => dismiss(false);
+      $("#channels").innerHTML = "<p>Online Store</p><p>Point of Sale</p>";
+      function buildViews() {
+        $("#views").replaceChildren();
+        for (const name of views.keys()) {
+          const button = document.createElement("button");
+          button.innerHTML = icon("check") + `<span>${name}</span>`;
+          button.role = "option";
+          button.ariaSelected = String(name === view);
+          if (name === view) button.insertAdjacentHTML("beforeend", `<i aria-hidden="true">${icon("more")}</i>`);
+          button.onclick = (event) => (event.target.closest("i") ? outside() : showView(name));
+          $("#views").append(button);
+        }
+      }
+      const filters = $("#filters");
+      let highlight = -1;
+      function highlightOption(index) {
+        const options = [...filters.querySelectorAll("button")];
+        highlight = index;
+        options.forEach((b, i) => b.classList.toggle("current", i === index));
+        if (index === -1) query.removeAttribute("aria-activedescendant");
+        else {
+          query.setAttribute("aria-activedescendant", options[index].id);
+          options[index].scrollIntoView({ block: "nearest" });
+        }
+      }
+      function positionFilters() {
+        const anchor = $("#conditions").getBoundingClientRect();
+        const chip = $("#chips .editing");
+        const label = chip?.firstChild;
+        const x = label
+          ? label.getBoundingClientRect().right - (label.querySelector("em")?.offsetWidth || 0)
+          : anchor.left + 4;
+        filters.style.width = compact.matches
+          ? Math.min(editing?.values.length ? 240 : 268, innerWidth - 88) + "px"
+          : "";
+        filters.style.left =
+          (compact.matches
+            ? $("#view").getBoundingClientRect().right + 4
+            : Math.max(8, Math.min(x, innerWidth - 8 - filters.offsetWidth))) + "px";
+        const bottom = anchor.bottom;
+        filters.style.top =
+          Math.min(bottom + (compact.matches ? 0 : editing ? 6.5 : 6), innerHeight - filters.offsetHeight - 8) + "px";
+      }
+      function buildOptions() {
+        filters.replaceChildren();
+        filters.toggleAttribute("data-field", !!editing);
+        filters.ariaMultiSelectable = String(Boolean(editing));
+        function add(name, action, selected = false, checkbox = false) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.role = "option";
+          button.tabIndex = -1;
+          button.dataset.stay = "";
+          button.ariaSelected = String(selected);
+          const position = filters.childElementCount;
+          button.id = "choice-" + position;
+          if (checkbox) button.innerHTML = '<span class="tick">' + (selected ? icon("check", 12) : "") + "</span>";
+          else if (editing) button.innerHTML = selected ? icon("check") : "<span style='width:16px'></span>";
+          button.append(name);
+          button.insertAdjacentHTML("beforeend", '<kbd aria-hidden="true">↵ Enter</kbd>');
+          button.onclick = () => {
+            action();
+            if (checkbox || name === "Is" || name === "Is not") {
+              if (checkbox) query.value = "";
+              drawBar();
+              buildOptions();
+              const newIndex = [...filters.querySelectorAll("button")].findIndex(
+                (b) => b.textContent === button.textContent,
+              );
+              highlightOption(newIndex);
+            }
+          };
+          button.onpointermove = (e) => {
+            if (e.pointerType === "mouse" && highlight !== position) highlightOption(position);
+          };
+          filters.append(button);
+        }
+        if (!editing) {
+          for (const field of Object.keys(fields))
+            if (!conditions.some((c) => c.field === field)) add(field, () => begin(field));
+          if (!filters.childElementCount) filters.textContent = "All filters applied";
+        } else {
+          const { field, values } = editing;
+          const labels =
+            field === "Status"
+              ? ["Active", "Draft", "Archived", "Unlisted"]
+              : field === "Gift card"
+                ? ["Yes", "No"]
+                : [...new Set(products.flatMap((_, i) => fields[field](i)))].sort();
+          const term = query.value.trim().toLowerCase();
+          for (const label of labels.filter((label) => label.toLowerCase().includes(term))) {
+            const selected = values.includes(label);
+            add(
+              label,
+              () => (editing.values = selected ? values.filter((v) => v !== label) : [...values, label]),
+              selected,
+              true,
+            );
+          }
+          if (!filters.childElementCount) {
+            const message = document.createElement("p");
+            message.role = "status";
+            message.textContent = "No matching values";
+            filters.append(message);
+          }
+          filters.append(document.createElement("hr"));
+          add("Is", () => (editing.exclude = false), !editing.exclude);
+          add("Is not", () => (editing.exclude = true), editing.exclude);
+        }
+        highlightOption(editing && filters.querySelector("button") ? 0 : -1);
+        positionFilters();
+      }
+      function begin(field) {
+        if (menu !== filters) showMenu(query, filters, false);
+        if (editing) query.value = committedQuery;
+        if (field) {
+          committedQuery = query.value;
+          query.value = "";
+        }
+        query.ariaLabel = field ? "Find values for " + field : "Search and filter";
+        editing = field
+          ? structuredClone(conditions.find((c) => c.field === field) ?? { field, values: [], exclude: false })
+          : null;
+        query.focus({ preventScroll: true });
+        drawBar();
+        buildOptions();
+      }
+      function finishFilter() {
+        query.removeAttribute("aria-activedescendant");
+        if (!editing) return;
+        query.value = committedQuery;
+        query.ariaLabel = "Search and filter";
+        conditions = conditions.filter((c) => c.field !== editing.field);
+        if (editing.values.length) conditions.push(editing);
+        editing = null;
+        refresh();
+      }
+      filters.onmousedown = (e) => e.preventDefault();
+      $("#add-filter").onclick = () => {
+        finishFilter();
+        begin();
+      };
+      $("#clear-query").onclick = () => {
+        dismiss(false);
+        conditions = [];
+        query.value = "";
+        refresh();
+        query.focus();
+      };
+      query.onclick = () => {
+        if (menu !== filters) begin();
+      };
+      query.onkeydown = (e) => {
+        if (["ArrowDown", "ArrowUp"].includes(e.key)) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (menu !== filters) begin();
+          const n = filters.querySelectorAll("button").length;
+          if (n) highlightOption(e.key === "ArrowDown" ? (highlight + 1) % n : highlight < 1 ? n - 1 : highlight - 1);
+        } else if (e.key === "Enter" && menu === filters) {
+          e.preventDefault();
+          if (highlight >= 0) filters.querySelectorAll("button")[highlight].click();
+          else dismiss();
+        } else if (e.key === "Backspace" && !query.value && !editing && conditions.length) {
+          conditions.pop();
+          refresh();
+        }
+      };
+      const saveView = $("#save-view"),
+        nameInput = $("#name");
+      $("#reset-mobile").onclick = () => showView(view);
+      $("#save-mobile").onclick = $("#save").onclick = () => {
+        dismiss(false);
+        nameInput.value = "";
+        nameInput.oninput();
+        saveView.showModal();
+      };
+      nameInput.oninput = () => {
+        const value = nameInput.value.trim();
+        const duplicate = [...views.keys()].some((n) => n.toLowerCase() === value.toLowerCase());
+        $("#view-form small").textContent = duplicate ? "Name in use" : nameInput.value.length + "/40";
+        $("#view-form .primary").disabled = !value || duplicate;
+      };
+      for (const button of $$("#view-form [type=button]")) button.onclick = () => saveView.close();
+      $("#view-form").onsubmit = (e) => {
+        e.preventDefault();
+        if ($("#view-form .primary").disabled) return;
+        const name = nameInput.value.trim();
+        views.set(name, structuredClone(snapshotView()));
+        saveView.close();
+        showView(name);
+        $("#view").focus();
+        document.dispatchEvent(new CustomEvent("admin:toast", { detail: { message: "View saved for this session" } }));
+      };
+      const periods = ["Today", "7 days", "30 days"];
+      const metrics = [
+        [
+          "Average sell-through rate",
+          "Units sold as a share of the stock available during this period.",
+          ["0%", "14%", "32%"],
+        ],
+        [
+          "Products by days of inventory remaining",
+          "Estimated time until stock runs out at the current sales rate.",
+          ["—", "18 days", "24 days"],
+        ],
+        [
+          "ABC product analysis",
+          "Revenue by product group, ranked from highest to lowest.",
+          ["—", "A  76%   B  18%   C  6%", "A  80%   B  15%   C  5%"],
+        ],
+      ];
+      function choosePeriod(index) {
+        $("#period").innerHTML = icon("date", 12) + periods[index];
+        $$("#periods button, #period-menu button").forEach(
+          (button, i) => (button.ariaPressed = String(i % 3 === index)),
+        );
+        $("#signals").innerHTML = metrics
+          .map(
+            ([label, , values], i) => `<div class="metric">
+<button data-menu="definition" data-index="${i}">${label}</button><strong>${values[index]}</strong>
+${i === 0 && index ? '<svg viewBox="0 0 90 23" aria-hidden="true"><path d="M1 21L11 14 20 17 26 12 35 14 44 6 55 11 67 5 76 8 89 2" stroke="#4876cc" stroke-width="1.5" fill="none"/></svg>' : ""}</div>`,
+          )
+          .join("");
+      }
+      periods.forEach((name, index) => {
+        for (const id of ["#periods", "#period-menu"]) {
+          const button = document.createElement("button");
+          button.innerHTML =
+            name +
+            (id === "#period-menu"
+              ? "<span>Compared with " + ["yesterday", "prior week", "prior 30 days"][index] + "</span>"
+              : "");
+          button.onclick = () => choosePeriod(index);
+          $(id).append(button);
+        }
+      });
+      document.addEventListener("click", (event) => {
+        const trigger = event.target.closest("[data-menu]");
+        if (!trigger) return;
+        if (trigger.dataset.menu === "definition")
+          $("#definition").innerHTML = "<p>" + metrics[trigger.dataset.index][1] + "</p>";
+        if (trigger.dataset.menu === "views") buildViews();
+        showMenu(trigger, $("#" + trigger.dataset.menu));
+      });
+      const dialog = $("dialog"),
+        form = $("form"),
+        compact = matchMedia("(max-width:767px)");
+      function adapt() {
+        dismiss(false);
+        delete $("[data-probe=export]").dataset.probe;
+        $(compact.matches ? "#mobile-export" : "#export").dataset.probe = "export";
+      }
+      compact.onchange = adapt;
+      function exportProducts() {
+        dismiss(false);
+        $("#summary").hidden = true;
+        form.reset();
+        const [current, entire] = form.elements.scope;
+        current.disabled = shown.length === 0;
+        if (current.disabled) entire.checked = true;
+        const count = (n) => n + " product" + (n === 1 ? "" : "s");
+        $("#selected").disabled = !selected.length;
+        $("#selected").nextElementSibling.textContent = "Selected: " + count(selected.length);
+        $("#matching").disabled = !filtered() || !matches.length;
+        $("#matching").nextElementSibling.textContent = count(matches.length) + " matching your search";
+        dialog.showModal();
+        $("#choices").scrollTop = 0;
+      }
+      $("#export").onclick = $("#mobile-export").onclick = exportProducts;
+      $("#cancel").onclick = $("#close").onclick = () => dialog.close();
+      dialog.onclose = () => $(compact.matches ? "[data-probe=actions]" : "#export").focus({ preventScroll: true });
+      form.onsubmit = (event) => {
+        event.preventDefault();
+        const counts = [shown.length, products.length, selected.length, matches.length];
+        const count = counts[$$("input[name=scope]").findIndex((box) => box.checked)];
+        $("#summary span").textContent =
+          `Preview · ${form.elements.scope.value} · ${count} product${count === 1 ? "" : "s"} · ${form.elements.format.value}`;
+        dialog.close();
+        $("#summary").hidden = false;
+      };
+      $("#summary button").onclick = () => ($("#summary").hidden = true);
+      adapt();
+      choosePeriod(2);
+      applyColumns();
+      document.addEventListener("admin:overlay", () => dismiss(false));
+      window.addEventListener("resize", () => dismiss(false));
+      function outside() {
+        document.dispatchEvent(
+          new CustomEvent("admin:toast", { detail: { message: "This action is outside the local example." } }),
+        );
+      }
+      for (const button of $$("header [aria-disabled], #bulk .wide, #more-menu button, #choices .link"))
+        button.onclick = outside;
+      new ResizeObserver(() =>
+        $("#table").classList.toggle("overflowing", rows.scrollWidth > rows.clientWidth + 1),
+      ).observe(rows);
+      sortRows();
+      render();
+    </script>
+    <script src="admin-shell.js"></script>
+  </body>
+</html>

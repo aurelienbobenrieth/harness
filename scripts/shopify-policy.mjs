@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 
 const keyPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const shopifySurfaces = new Set([
@@ -24,10 +25,13 @@ export function validateShopifyPolicy(policy) {
   assert.ok(mapping(policy.protocols) && Object.keys(policy.protocols).length > 0, "Record evidence protocols");
   assert.ok(mapping(policy.tools), "Record the tool inventory");
   const sources = new Map();
+  const urls = new Set();
   for (const source of policy.sources) {
     assert.match(source.id, keyPattern);
     assert.ok(!sources.has(source.id), `Duplicate source ${source.id}`);
     const url = new URL(source.url);
+    assert.ok(!urls.has(url.href), `Duplicate source URL ${url.href}`);
+    urls.add(url.href);
     assert.ok(
       url.protocol === "https:" &&
         url.hostname === "shopify.dev" &&
@@ -204,6 +208,39 @@ export function createShopifyReviewPlan(policy, profile) {
   };
 }
 
+/** Account for every scoped ID without issuing a compliance verdict. */
+export function summarizeShopifyReview(plan, rows) {
+  assert.ok(Array.isArray(rows), "Provide an array of evidence records");
+  const items = new Map([...plan.requirements, ...plan.guidance].map((item) => [item.id, item]));
+  const outcomes = new Map();
+  for (const row of rows) {
+    assert.ok(mapping(row) && Array.isArray(row.ids) && row.ids.length, "Identify at least one scoped item");
+    const { status } = row;
+    assert.ok(["verified", "failed", "fixed", "open", "excluded"].includes(status), `Unknown outcome ${status}`);
+    for (const id of row.ids) {
+      const item = items.get(id);
+      assert.ok(item, `Unknown or out-of-scope item ${id}`);
+      assert.ok(!outcomes.has(id), `Duplicate outcome for ${id}`);
+      if (status === "open" || status === "excluded") {
+        assert.ok(nonempty(row.reason), `${id}: explain the gap or exclusion`);
+      } else {
+        assert.equal(row.kind, item.evidence.kind, `${id}: expected ${item.evidence.kind} evidence`);
+        assert.ok(nonempty(row.evidence), `${id}: record the observed result`);
+        if (status === "fixed") {
+          assert.ok(nonempty(row.before) && nonempty(row.change), `${id}: record the original failure and change`);
+        }
+      }
+      outcomes.set(id, status);
+    }
+  }
+  function group(entries) {
+    const groups = { verified: [], fixed: [], failed: [], open: [], excluded: [], pending: [] };
+    for (const { id } of entries) groups[outcomes.get(id) ?? "pending"].push(id);
+    return groups;
+  }
+  return { requirements: group(plan.requirements), guidance: group(plan.guidance) };
+}
+
 /** Detect text changes as well as renumbered/added/removed requirements. */
 export function compareShopifySource(source, markdown) {
   const normalized = markdown.replaceAll("\r\n", "\n");
@@ -212,7 +249,7 @@ export function compareShopifySource(source, markdown) {
   const currentIds = source.requirementIds.length > 0 ? [...normalized.matchAll(pattern)].map((match) => match[1]) : [];
   return {
     source: source.id,
-    changed: sha256 !== source.sha256,
+    changed: sha256 !== source.sha256 || !isDeepStrictEqual(currentIds, source.requirementIds),
     sha256,
     added: currentIds.filter((id) => !source.requirementIds.includes(id)),
     removed: source.requirementIds.filter((id) => !currentIds.includes(id)),

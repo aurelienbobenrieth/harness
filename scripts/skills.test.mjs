@@ -1,9 +1,23 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { checkSkills, countWords, skillWordBudget, validateSkill } from "./check-skills.mjs";
+
+test("the bootstrap and guide route every shipped skill exactly once", () => {
+  const root = path.resolve(import.meta.dirname, "..");
+  const installed = checkSkills(path.join(root, "skills"))
+    .map(({ name }) => name)
+    .toSorted();
+  const bootstrap = readFileSync(path.join(root, "AGENTS.md"), "utf8").split("## Skills")[1].split("## Style")[0];
+  const guide = readFileSync(path.join(root, "docs/skills.md"), "utf8").split("## The set")[1].split("\n## ")[0];
+  assert.deepEqual(Array.from(bootstrap.matchAll(/→ ([\w-]+)\s*$/gm), (match) => match[1]).toSorted(), installed);
+  assert.deepEqual(
+    Array.from(guide.matchAll(/^\| \[[^\]]+\]\(\.\.\/skills\/([\w-]+)\/SKILL\.md\)/gm), (match) => match[1]).toSorted(),
+    installed,
+  );
+});
 
 const source = (body = "Complete the requested task.") =>
   `---\nname: example\ndescription: A focused task skill.\n---\n\n${body}\n`;

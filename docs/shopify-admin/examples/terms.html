@@ -1,0 +1,4433 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Paiement différé · Atelier Rivage</title>
+    <script src="admin-type.js"></script>
+    <style>
+      /** @attribution Shopify Admin, Products and Settings (interaction and visual inspiration, independent implementation) */
+      @font-face {
+        font-family: "Admin Local";
+        src: local("Segoe UI Variable Text");
+        font-weight: 100 900;
+        size-adjust: 108.5%;
+      }
+      :root {
+        color-scheme: light;
+        --ink: #101010;
+        --sub: #606060;
+        --rule: #f0f0f0;
+        --wash: #f7f7f7;
+        --focus: #5083f0;
+        --float: 0 0 0 1px #00000012, 0 1px 3px #00000008, 0 3px 20px #0000000e;
+        --card: 0 0 2px #0000003d, 0 2px 12px #00000005, 0 4px 16px #00000005, 0 4px 48px #00000005;
+        --field: 0 2px 3px -1px #0000000a, 0 3px 4px -1.5px #0000000a, 0 0 0 1px #00000021;
+        --field-focus:
+          0 2px 3px -1px #0000000a, 0 3px 4px -1.5px #0000000a, 0 4px 5px -2px #0000000a, 0 0 0 1px #5083f0,
+          0 0 0 3px #3573f60f, 0 4px 20px 2px #3573f60f, inset 0 0 8px 1px #3573f60d;
+        --lift: 0 0 0 1px #00000013, 0 1px 3px #0001, 0 6px 20px -4px #0002, 0 16px 48px -12px #0002;
+        --track:
+          inset 0 0 0 0.5px #00000005, inset 0 1px 2px #00000005, 0 0 0 1px #ffffff8c, 0 1px #fff, 0 0 8px #00000005;
+        --thumb: 0 1px 1px -0.5px #0000000f, 0 2px 2px -1px #0000000f, 0 4px 4px -2px #0000000f, 0 2px 8px #0000000f;
+        --spring: linear(
+          0,
+          0.0755,
+          0.2345,
+          0.4055,
+          0.57,
+          0.7127,
+          0.8182,
+          0.8955,
+          0.9509,
+          0.9882,
+          1.02,
+          1.0491,
+          1.0636,
+          1.0773,
+          1.0727,
+          1.0691,
+          1.0591,
+          1.0445,
+          1.03,
+          1.0155,
+          1
+        );
+        --ease: cubic-bezier(0.2, 0.8, 0, 1);
+        --settle: 400ms var(--ease);
+        --light:
+          radial-gradient(50% 50% at top, #fff3, transparent),
+          radial-gradient(50% 37% at 50% 102%, #ffffff26, transparent 67%);
+        --bevel:
+          0 1px 1px -0.5px #0002, 0 1px 2px -0.5px #0002, 0 2px 3px -1.5px #0002, 0 4px 6px -2px #0002,
+          inset 0 0 4px 1px #101010, inset 0 0 4px 2px #ffffff1a, inset 0 0 12px -6px #fffb;
+        --type: ShopifyInter, "Inter Variable", Inter, "Admin Local", system-ui, sans-serif;
+        font: 450 13px/20px var(--type);
+        color: var(--ink);
+        letter-spacing: -0.13px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      *,
+      ::before,
+      ::after {
+        font-feature-settings: "calt", "cv02", "cv03", "cv04", "cv09", "ss03" !important;
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      p,
+      form {
+        margin: 0;
+      }
+      body {
+        background: #0b0b0b;
+        display: flex;
+        height: 100dvh;
+        overflow: hidden;
+        padding: 4px 4px 4px 0;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        letter-spacing: inherit;
+        color: inherit;
+        margin: 0;
+        border: 0;
+        background: transparent;
+      }
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        gap: 6px;
+        border-radius: 999px;
+        cursor: pointer;
+        min-height: 28px;
+        padding: 4px 12px;
+        font-size: 12px;
+        line-height: 16px;
+        font-weight: 500;
+        transition:
+          background-color var(--settle),
+          box-shadow var(--settle),
+          transform var(--settle);
+        white-space: nowrap;
+      }
+      button[aria-expanded="true"] {
+        background-color: #0000000c;
+      }
+      @media (hover: hover) {
+        button:enabled:hover {
+          background-color: #0000000c;
+        }
+      }
+      button:enabled:active {
+        transform: scale(0.965);
+        background-color: #0001;
+        transition-duration: 80ms;
+      }
+      button:disabled {
+        opacity: 0.42;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 1px;
+      }
+      svg {
+        display: block;
+        width: 18px;
+        height: 18px;
+        flex: none;
+        stroke-width: 1.55;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke: currentColor;
+        fill: none;
+      }
+      .icon {
+        padding: 4px;
+        width: 28px;
+        color: var(--sub);
+      }
+      .pill {
+        background: white;
+        box-shadow: var(--float);
+      }
+      .pill:hover:enabled {
+        background-color: #fafafa;
+        box-shadow:
+          var(--float),
+          0 0 0 1px #0001;
+      }
+      .primary {
+        color: white;
+        background-color: #101010;
+        background-image: var(--light);
+        box-shadow: var(--bevel);
+      }
+      .primary:enabled:hover {
+        background-color: #0a0a0a;
+        color: #ddd;
+      }
+      .primary:enabled:active {
+        background-color: black;
+        box-shadow: inset 0 1px 4px #000;
+      }
+      .primary:has(svg) {
+        padding-left: 6px;
+        gap: 3px;
+      }
+      .danger {
+        background: #c32018;
+        color: white;
+      }
+      .danger:enabled:hover {
+        background: #a1140e;
+      }
+      .link {
+        padding: 0;
+        min-height: 0;
+        border-radius: 3px;
+        white-space: normal;
+        text-align: left;
+        justify-content: start;
+        font: inherit;
+        color: #145abb;
+      }
+      .link:enabled:hover {
+        background: none;
+        text-decoration: underline;
+      }
+      .muted,
+      small {
+        color: var(--sub);
+      }
+      small {
+        font-size: 12px;
+        line-height: 17px;
+        display: block;
+      }
+      strong,
+      h1,
+      h2,
+      b {
+        font-weight: 500;
+      }
+      h1 {
+        font-size: 26px;
+        line-height: 32px;
+        letter-spacing: -0.52px;
+        font-weight: 500;
+        overflow-wrap: anywhere;
+      }
+      h2 {
+        font-size: 14px;
+        line-height: 20px;
+        letter-spacing: -0.25px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+      }
+      .gap {
+        gap: 12px;
+      }
+      .wrap {
+        flex-wrap: wrap;
+      }
+      .between {
+        justify-content: space-between;
+      }
+      .fill {
+        flex: 1;
+        min-width: 0;
+      }
+      .truncate {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .stack {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+        align-content: start;
+        min-width: 0;
+      }
+
+      aside,
+      #options,
+      #fly {
+        --ink: #fcfcfc;
+        --sub: #a6a6a6;
+        color: #dcdcdc;
+        background: #0b0b0b;
+        color-scheme: dark;
+      }
+      aside {
+        width: 220px;
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        padding: 0 14px 11px;
+        overflow: clip;
+        transition: width 250ms var(--ease);
+      }
+      :where(aside, #options, #fly) button {
+        justify-content: flex-start;
+        gap: 8px;
+        font: inherit;
+        font-weight: 450;
+        border-radius: 11px;
+        padding: 0 8px;
+        height: 29px;
+        width: 100%;
+        transition:
+          background-color var(--settle),
+          color var(--settle),
+          box-shadow var(--settle),
+          transform var(--settle);
+      }
+      :where(aside, #options, #fly) button svg {
+        width: 16px;
+        height: 16px;
+      }
+      :where(aside, #options, #fly) svg {
+        color: #a6a6a6;
+        transition: color var(--settle);
+      }
+      @media (hover: hover) {
+        :where(aside, #options, #fly) button:enabled:hover {
+          color: #fcfcfc;
+          background-color: #ffffff0f;
+        }
+        :where(aside, #options, #fly) button:hover svg {
+          color: inherit;
+        }
+      }
+      :where(aside, #options, #fly) .here {
+        color: #fcfcfc;
+        font-weight: 500;
+        background: linear-gradient(#282828, #1c1c1c);
+        box-shadow:
+          inset 0 0 0 1px #ffffff08,
+          inset 0 -3px 14px #ffffff10,
+          inset 0 1px 2px #ffffff0f;
+      }
+      .here svg {
+        color: inherit;
+      }
+      .brand {
+        height: 54px;
+        flex: none;
+        position: relative;
+        gap: 0;
+      }
+      .mark {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 20px;
+        height: 20px;
+        margin: -1px 0 0 7px;
+        rotate: -8deg;
+        border-radius: 7px;
+        color: #082d0c;
+        background: linear-gradient(130deg, #a5f44e, #47a01e);
+        box-shadow: inset 0 1px #fff6;
+        transition:
+          opacity 0.15s,
+          transform 0.15s;
+      }
+      .mark svg {
+        color: inherit;
+        width: 14px;
+        height: 14px;
+      }
+      .brand #fold {
+        position: absolute;
+        right: -6px;
+        top: 13px;
+        width: 32px;
+        height: 30px;
+        padding: 0;
+        justify-content: center;
+        opacity: 0.7;
+        transition:
+          opacity var(--settle),
+          transform var(--settle),
+          filter var(--settle),
+          background-color var(--settle);
+      }
+      #fold:is(:hover, :focus-visible) {
+        opacity: 1;
+      }
+      #fold svg {
+        color: #e6e6e6;
+        transition:
+          opacity 0.15s,
+          transform 0.15s;
+      }
+      #fold.play {
+        animation: reveal-fold 400ms var(--ease);
+      }
+      .fold #fold.play {
+        animation: reveal-fold 250ms var(--ease);
+      }
+      @keyframes reveal-fold {
+        from {
+          scale: 0.75;
+          filter: blur(2px);
+          opacity: 0;
+        }
+      }
+      aside .find,
+      #option-search {
+        border-radius: 11px;
+        background: linear-gradient(#373737, #3c3c3c);
+        color: #bebebe;
+        box-shadow:
+          inset 0 1px 2px #ffffff0d,
+          inset 0 0 0 1px #ffffff08,
+          inset 0 0 14px #ffffff0a;
+        margin: 0 0 13px;
+        font-weight: 400;
+      }
+      aside .find:hover:enabled {
+        background: #494949;
+      }
+      aside .find {
+        color: #a6a6a6;
+        padding-inline-end: 10px;
+      }
+      aside .find span:last-child {
+        font-size: 13px;
+      }
+      aside nav button svg,
+      .drawer-actions button svg {
+        transition:
+          color var(--settle),
+          opacity 150ms ease;
+      }
+      :is(aside nav, .drawer-actions) button:not(.here, :focus-visible) svg {
+        color: #8c8c8c;
+        opacity: 0.9;
+      }
+      @media (hover: hover) {
+        :is(aside nav, .drawer-actions) button:not(.here):hover svg {
+          color: inherit;
+          opacity: 1;
+        }
+      }
+      @media (min-width: 768px) {
+        aside .find {
+          padding-left: 6px;
+          gap: 6px;
+        }
+        aside .find svg {
+          width: 20px;
+          height: 20px;
+        }
+        aside nav button,
+        aside .find,
+        #options > div {
+          filter: blur(0px);
+        }
+        @keyframes settings-entry {
+          from {
+            translate: -60px;
+            opacity: 0;
+            filter: blur(2px);
+          }
+          to {
+            translate: 0;
+            opacity: 1;
+            filter: blur(0px);
+          }
+        }
+        .ready.config #options nav section button {
+          animation: settings-entry 400ms var(--ease) 10ms both;
+        }
+        .ready.config #options nav section button:nth-child(2) {
+          animation-delay: 20ms;
+        }
+      }
+      @media (min-width: 768px) {
+        aside {
+          position: relative;
+        }
+        aside:not(.fold) .alerts {
+          position: absolute;
+          bottom: 11px;
+          left: 180px;
+          width: 28px;
+          height: 30px;
+          padding: 0 6px;
+          opacity: 1;
+          visibility: visible;
+        }
+        aside:not(.fold) .owner {
+          width: 166px;
+        }
+        body:not(.embed) header .crumb[data-a="nav"] {
+          display: none;
+        }
+        body:not(.embed) header .heading-icon {
+          display: grid;
+          place-items: center;
+          width: 20px;
+          height: 20px;
+        }
+        body:not(.embed) header .heading-icon svg {
+          width: 20px;
+          height: 20px;
+        }
+        body:not(.embed) header .row:has(> .heading-icon) {
+          gap: 8px;
+        }
+      }
+      .heading-icon {
+        display: none;
+      }
+      aside nav {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        flex: 1;
+        overflow: auto;
+        scrollbar-width: none;
+        min-height: 0;
+      }
+      nav .sub {
+        padding-left: 32px;
+        color: #a6a6a6;
+      }
+      nav .sub.here {
+        color: #fcfcfc;
+      }
+      .cap {
+        display: flex;
+        align-items: center;
+        min-height: 24px;
+        margin: 12px 0 1px -2px;
+        padding: 0 8px;
+        color: #a6a6a6;
+        font-size: 12px;
+        line-height: 16px;
+        font-weight: 500;
+        letter-spacing: normal;
+        white-space: nowrap;
+      }
+      .count {
+        background: #ffffff26;
+        color: #dcdcdc;
+        padding: 1px 6px;
+        border-radius: 8px;
+        corner-shape: superellipse(1.333);
+        margin: 0 -3px 0 auto;
+        font-size: 12px;
+        line-height: 18px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.06px;
+      }
+      aside .alerts {
+        height: 0;
+        min-height: 0;
+        flex: none;
+        visibility: hidden;
+        opacity: 0;
+        transition:
+          opacity 400ms var(--ease),
+          height 250ms var(--ease),
+          visibility 0s linear 250ms;
+      }
+      aside.fold .alerts {
+        height: 42px;
+        opacity: 1;
+        visibility: visible;
+        transition-delay: 100ms, 0s, 0s;
+      }
+      aside .owner {
+        padding: 0 6px;
+        margin-top: 1px;
+      }
+      .owner .avatar {
+        width: 20px;
+        height: 20px;
+        font-size: 9px;
+        border-radius: 6px;
+      }
+      aside .words,
+      aside .count,
+      aside .cap {
+        transition: opacity 150ms ease;
+        white-space: nowrap;
+      }
+      aside.fold {
+        width: 60px;
+      }
+      .fold :is(.words, .count) {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .fold .sub,
+      .mobile {
+        display: none;
+      }
+      .drawer-actions {
+        display: contents;
+      }
+      .fold .cap {
+        font-size: 0;
+        min-height: 0;
+        margin: 13px auto 12px;
+        padding: 0;
+        width: 16px;
+        height: 1px;
+        background: #282828;
+      }
+      .fold #fold {
+        right: 0;
+      }
+      .fold #fold:not(:hover, :focus-visible) svg {
+        opacity: 0;
+        transform: scale(0.8);
+      }
+      .fold .brand:has(#fold:is(:hover, :focus-visible)) .mark {
+        opacity: 0;
+        transform: scale(0.8);
+      }
+      .fold .find:not(:hover) {
+        background: transparent;
+        box-shadow: none;
+      }
+      .fold .find {
+        height: 36px;
+        margin: -4px 0 10px;
+      }
+      .fold button {
+        overflow: clip;
+      }
+      @media (min-width: 768px) {
+        aside:not(.fold) .find {
+          margin-block: -0.5px 13.5px;
+        }
+        aside .owner,
+        .drawer-actions button {
+          height: 30px;
+        }
+        aside .owner {
+          margin-top: 0;
+          gap: 6px;
+        }
+        aside .owner .words {
+          text-align: left;
+        }
+        aside .owner .avatar {
+          font-size: 7px;
+          line-height: 1;
+          font-weight: 600;
+          letter-spacing: 0.02em;
+          background: #50ac0e;
+          color: #fff;
+        }
+        aside :is(nav, .drawer-actions) button {
+          border-radius: 13px;
+          corner-shape: superellipse(1.333);
+        }
+        aside .here,
+        aside .here:enabled:hover {
+          background: #ffffff1c;
+          box-shadow:
+            inset 0 0 0 1px #ffffff05,
+            inset 0 1px 1px #ffffff0f,
+            inset 0 0 12px 1px #ffffff0f,
+            0 1px 2px #0000001a,
+            0 0 0 1px #0000001a;
+        }
+      }
+      #fly {
+        position: fixed;
+        left: 65px;
+        width: max-content;
+        min-width: 124px;
+        padding: 4px;
+        background: #1f1f1f;
+        z-index: 11;
+        border: 1px solid #ffffff1a;
+        border-radius: 14px;
+        box-shadow: var(--lift);
+        animation: drop 0.15s var(--ease);
+      }
+      #fly:before {
+        content: "";
+        position: absolute;
+        inset: 0 100% 0 -20px;
+      }
+      #fly button {
+        height: 28px;
+      }
+      #options {
+        flex: none;
+        width: 0;
+        overflow: clip;
+        visibility: hidden;
+        transition:
+          width 250ms var(--ease),
+          visibility 0s linear 250ms;
+      }
+      .config #options {
+        width: 240px;
+        visibility: visible;
+        transition-delay: 0s;
+      }
+      .config #fold {
+        display: none;
+      }
+      #options > div {
+        display: flex;
+        flex-direction: column;
+        width: 240px;
+        height: 100%;
+        border-left: 1px solid #202020;
+        opacity: 0.5;
+        transition: opacity 150ms ease;
+      }
+      .config #options > div {
+        opacity: 1;
+        transition: opacity 200ms cubic-bezier(0.19, 0.91, 0.38, 1);
+      }
+      #options .option-title {
+        margin: 10px 12px 12px;
+        height: 32px;
+        width: max-content;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: normal;
+        padding: 0 6px;
+        gap: 8px;
+      }
+      #options .option-title svg,
+      #option-search svg {
+        width: 20px;
+        height: 20px;
+      }
+      #options .option-title svg {
+        color: inherit;
+      }
+      #option-search {
+        display: flex;
+        align-items: center;
+        padding: 0 6px;
+        margin: 0 14px 8px;
+        gap: 6px;
+        min-height: 32px;
+        transition: box-shadow var(--settle);
+      }
+      #option-search:focus-within {
+        box-shadow: 0 0 0 2px var(--focus);
+      }
+      #option-search input {
+        line-height: 24px;
+        letter-spacing: normal;
+        width: 100%;
+        min-width: 0;
+        padding: 0;
+        outline: none;
+        color: inherit;
+      }
+      #option-search input::placeholder {
+        color: #adadad;
+      }
+      #options nav {
+        padding: 12px 14px;
+        overflow: auto;
+        scrollbar-width: thin;
+        flex: 1;
+      }
+      #options nav .row {
+        font-size: 12px;
+        font-weight: 500;
+        margin: 0 8px 12px 2px;
+        line-height: 18px;
+        letter-spacing: -0.06px;
+      }
+      #options small {
+        display: block;
+        color: #a6a6a6;
+        font: 400 12px/18px var(--type);
+      }
+      #options nav button {
+        height: 28px;
+        margin: 1px 0;
+      }
+      #options nav small {
+        font-weight: 450;
+      }
+      #options .account {
+        flex: none;
+        border-top: 1px solid #222;
+        height: 60px;
+        border-radius: 0;
+        padding: 0 16px;
+      }
+      #options .avatar {
+        height: 28px;
+        width: 28px;
+        border-radius: 7px;
+        font-size: 10px;
+      }
+      #options .account > .avatar {
+        height: 24px;
+        width: 24px;
+        border-radius: 50%;
+      }
+      #options .account span {
+        text-align: left;
+      }
+      #dock,
+      #shade,
+      #options .phone-only {
+        display: none;
+      }
+      .config #host {
+        width: calc(100vw - 320px);
+        max-width: 100%;
+        padding-inline: 32px;
+      }
+      .config .page {
+        max-width: 784px;
+        margin-top: 8px;
+      }
+      .config header {
+        min-height: 52px;
+        padding-block: 12px;
+      }
+      .config header:not(:has([data-a="back"])) > .fill {
+        visibility: hidden;
+      }
+      .config .page > .title {
+        margin-bottom: 32px;
+      }
+      [tabindex="-1"]:is(h1, header strong):focus {
+        outline: none;
+      }
+      #option-results button {
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      #option-results button span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #option-results strong {
+        font-weight: 700;
+      }
+      #option-results button:focus-visible,
+      #option-results:not(:focus-within) button:first-child {
+        background: #8882;
+      }
+      .config #rail nav button:not(.here) {
+        color: #b4b4b4;
+      }
+      .pref-group {
+        display: grid;
+        gap: 15px;
+      }
+      .pref-group h2 {
+        font-size: 15px;
+        line-height: 22px;
+        letter-spacing: -0.15px;
+        font-weight: 500;
+      }
+      .prefs {
+        gap: 35px;
+      }
+      main {
+        background: white;
+        flex: 1;
+        position: relative;
+        min-width: 0;
+        border-radius: 16px;
+        overflow: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #b4b4b4 transparent;
+        scroll-padding: 66px 0 30px;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-height: 53px;
+        padding: 12px 10px 13px 16px;
+        background: linear-gradient(#fff 70%, #ffffffcf);
+        backdrop-filter: blur(16px);
+        border-radius: 16px 16px 0 0;
+      }
+      header .crumb {
+        font-size: 13px;
+        padding: 4px 8px;
+        min-width: 0;
+        flex: 0 1 auto;
+      }
+      .crumb svg + svg {
+        margin-left: -5px;
+      }
+      #savebar {
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        position: absolute;
+        inset: 0 16px;
+        z-index: 1;
+        font-weight: 500;
+        animation: drop 0.22s var(--ease);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #host {
+        padding: 0 10px 42px 16px;
+      }
+      main {
+        scrollbar-gutter: stable;
+      }
+      @supports not (scrollbar-gutter: stable) {
+        #host,
+        header {
+          padding-right: 20px;
+        }
+      }
+      .metrics {
+        display: flex;
+        align-items: stretch;
+        margin-bottom: 16px;
+        min-height: 74px;
+      }
+      .metric {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        flex: 1;
+        min-width: 0;
+        padding: 8px 20px;
+        border-radius: 12px;
+        font: inherit;
+        text-align: left;
+        position: relative;
+      }
+      .metric + .metric:before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 1px;
+        background: var(--rule);
+      }
+      .metric:first-child {
+        padding-left: 10px;
+      }
+      .metric b {
+        display: block;
+        margin-top: 4px;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 20px;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.13px;
+      }
+      .metric:hover span:first-child {
+        text-decoration: underline;
+        text-decoration-color: #aaa;
+        text-underline-offset: 3px;
+      }
+      .metrics .spark {
+        width: 70px;
+        height: 33px;
+        stroke: #2776db;
+        stroke-width: 1.65;
+      }
+      .metric i {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        margin-right: 5px;
+        vertical-align: 1px;
+      }
+      .query {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 5px;
+        min-height: 36px;
+        border-radius: 20px;
+        box-shadow: var(--float);
+        margin-bottom: 12px;
+      }
+      .query .view {
+        padding: 4px 7px;
+        font-size: 13px;
+        gap: 4px;
+      }
+      .query .view svg {
+        width: 16px;
+      }
+      .search {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        flex: 1;
+        gap: 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .query .icon {
+        padding: 2px;
+        width: 24px;
+        min-height: 24px;
+      }
+      .query .view {
+        font-weight: 400;
+        padding-inline-end: 2px;
+      }
+      .search input {
+        min-width: 76px;
+        width: 0;
+        flex: 1;
+        line-height: 26px;
+        outline: none;
+        color: var(--ink);
+        padding: 0;
+      }
+      input::placeholder {
+        color: #404040;
+        opacity: 1;
+      }
+      .query:has(input:focus-visible):has(#criteria[hidden]) {
+        box-shadow:
+          var(--float),
+          0 0 0 2px var(--focus);
+      }
+      #chips {
+        display: contents;
+      }
+      .chip {
+        gap: 1px;
+        min-height: 20px;
+        font: inherit;
+        line-height: 18px;
+        padding: 0;
+      }
+      .chip span {
+        border-radius: 7px 2px 2px 7px;
+        background: #f1f1f1;
+        padding: 1px 5px;
+      }
+      .chip span + span {
+        border-radius: 2px 7px 7px 2px;
+        background: #e8e8e8;
+        max-width: 180px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .chip.editing span + span {
+        background: #9be5ff;
+      }
+      .chip:focus-visible {
+        outline-offset: -1px;
+      }
+      #criteria {
+        position: absolute;
+        z-index: 2;
+        top: calc(100% + 3px);
+        width: min(300px, 100%);
+        background: white;
+        border-radius: 16px;
+        box-shadow: var(--lift);
+        max-height: min(292px, 42dvh);
+        overflow-y: auto;
+        scrollbar-width: thin;
+        padding: 4px;
+        animation: fade-filter 0.1s ease;
+      }
+      @keyframes fade-filter {
+        from {
+          opacity: 0;
+        }
+      }
+      #criteria.values {
+        width: min(200px, 100%);
+      }
+      #criteria button {
+        font: inherit;
+        text-align: left;
+        justify-content: start;
+        padding: 4px 6px;
+        gap: 6px;
+        border-radius: 11px;
+        display: flex;
+        width: 100%;
+        height: 28px;
+      }
+      #criteria .highlight {
+        background: #f7f7f7;
+      }
+      #criteria .tick {
+        display: grid;
+        place-items: center;
+        width: 16px;
+        height: 16px;
+        flex: none;
+        border-radius: 5px;
+      }
+      #criteria .tick svg {
+        width: 14px;
+        height: 14px;
+      }
+      .value .tick {
+        box-shadow:
+          inset 0 0 0 1px #0003,
+          0 1px 2px #0001;
+      }
+      .value[aria-selected="true"] .tick {
+        background: #101010;
+        color: white;
+        box-shadow: inset 0 0 4px #fff3;
+      }
+      #criteria kbd {
+        font-family: inherit;
+        font-weight: 400;
+        font-size: 12px;
+        line-height: 18px;
+        display: none;
+        background: #f1f1f1;
+        border-radius: 6px;
+        padding: 0 6px;
+        box-shadow: 0 0 0 1px #0002;
+      }
+      #criteria .highlight kbd {
+        display: block;
+      }
+      #criteria hr {
+        margin: 4px -4px;
+        border: 0;
+        border-top: 1px solid var(--rule);
+      }
+      .query:has(.chip) input {
+        min-width: 20px;
+      }
+      @media (max-width: 767px) {
+        #criteria button {
+          height: 40px;
+        }
+        #criteria.values {
+          width: 100%;
+        }
+        #criteria .highlight kbd {
+          display: none;
+        }
+        .query:has(.chip) .view {
+          max-width: 68px;
+        }
+        #q {
+          font-size: 16px;
+        }
+      }
+      table {
+        width: 100%;
+        border-spacing: 0;
+        font: inherit;
+        text-align: left;
+      }
+      td.end {
+        font-variant-numeric: tabular-nums;
+      }
+      th {
+        height: 31px;
+        background: var(--wash);
+        font: 500 12px/18px var(--type);
+        letter-spacing: -0.13px;
+        color: #4a4a4a;
+        white-space: nowrap;
+      }
+      td,
+      th {
+        padding: 0 9px;
+      }
+      th:first-child {
+        border-radius: 9px 0 0 9px;
+        padding-left: 13px;
+      }
+      th:last-child {
+        border-radius: 0 9px 9px 0;
+      }
+      th button {
+        font: inherit;
+        padding: 0;
+        min-height: 22px;
+        border-radius: 4px;
+      }
+      th button:enabled:hover {
+        background: none;
+        color: black;
+      }
+      th button:hover {
+        text-decoration: underline;
+      }
+      th svg {
+        width: 14px;
+      }
+      td {
+        height: 52px;
+        border-bottom: 1px solid var(--rule);
+        padding-block: 7px;
+      }
+      td:first-child {
+        padding-left: 13px;
+      }
+      td:last-child {
+        padding-right: 8px;
+      }
+      tbody tr[data-go] {
+        cursor: pointer;
+        transition: background-color 0.15s;
+      }
+      tbody tr[data-go]:hover,
+      tbody tr:focus-within {
+        background-color: #f8f8f8;
+      }
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      td .name {
+        display: flex;
+        text-align: left;
+        justify-content: flex-start;
+        gap: 10px;
+        padding: 0;
+        min-height: 0;
+        white-space: normal;
+        font: inherit;
+        border-radius: 6px;
+      }
+      td .name:enabled:hover {
+        background: transparent;
+      }
+      .name:hover b,
+      .name:focus-visible b {
+        text-decoration: underline;
+      }
+      .name b {
+        font-weight: 500;
+        line-height: 18px;
+        display: block;
+      }
+      .avatar {
+        display: inline-grid;
+        place-items: center;
+        flex: none;
+        width: 34px;
+        height: 34px;
+        border-radius: 11px;
+        letter-spacing: -0.5px;
+        font-weight: 600;
+        font-size: 12px;
+        background: linear-gradient(155deg, #fff3, transparent 70%), var(--tone, #d2f6fe);
+        color: #182035b8;
+        box-shadow: inset 0 0 0 1px #00000006;
+      }
+      .avatar.round {
+        border-radius: 50%;
+      }
+      .context {
+        display: none;
+      }
+      @media (max-width: 820px) {
+        #results .context {
+          display: inline;
+        }
+      }
+      @media (440px < width <= 820px) {
+        #results .context::before {
+          content: " · ";
+        }
+      }
+      @media (max-width: 365px) {
+        header .actions button {
+          padding-inline: 7px;
+        }
+      }
+      @media (max-width: 440px) {
+        #results .context {
+          display: block;
+        }
+      }
+      @media (min-width: 671px) and (max-width: 790px) {
+        .metrics .metric:nth-child(3) {
+          flex: 1.55;
+        }
+        .metrics .metric:nth-child(4) {
+          flex: 1.35;
+        }
+      }
+      .settings-links {
+        padding: 0 8px;
+      }
+      .settings-links .choice {
+        padding: 16px 8px;
+        gap: 12px;
+        border-radius: 16px;
+      }
+      .settings-links .choice span small {
+        margin-top: 3px;
+      }
+      .switch-row {
+        font-weight: 400;
+      }
+      .switch-row > svg {
+        width: 16px;
+        height: 16px;
+        margin-inline: 2px;
+        color: #707070;
+      }
+      .switch-row small {
+        font-size: 13px;
+        line-height: 20px;
+        color: #4a4a4a;
+      }
+      #savebar {
+        box-shadow: 0 5px 16px -12px #0005;
+      }
+      #savebar[hidden] {
+        display: none;
+      }
+      @media (max-width: 520px) {
+        header:has(#savebar:not([hidden])) {
+          min-height: 84px;
+        }
+        #savebar {
+          flex-wrap: wrap;
+          justify-content: center;
+          align-content: center;
+          gap: 4px;
+        }
+        #savebar > span {
+          text-align: center;
+          width: 100%;
+        }
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 12px;
+        line-height: 18px;
+        padding: 1px 6px;
+        vertical-align: middle;
+        border-radius: 8px;
+        corner-shape: superellipse(1.333);
+        background: #0000000d;
+        color: #4a4a4a;
+        white-space: nowrap;
+        font-weight: 500;
+      }
+      .active {
+        color: #214b03;
+        background: #b3f782;
+      }
+      .waiting {
+        background: #ffe45c;
+        color: #574100;
+      }
+      .draft {
+        background: #8ce1f8;
+        color: #01596f;
+      }
+      .stopped {
+        color: #4a4a4a;
+        background: #0000000d;
+      }
+      .late {
+        background: #ffd0cc;
+        color: #7e100c;
+      }
+      .provider {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        white-space: nowrap;
+      }
+      .logo {
+        display: inline-grid;
+        place-items: center;
+        flex: none;
+        width: 21px;
+        height: 21px;
+        border-radius: 6px;
+        background: #111;
+        color: white;
+        font: 700 16px/1 Arial;
+        letter-spacing: -1px;
+        padding-right: 1px;
+      }
+      .logo.alt {
+        background: linear-gradient(145deg, #6353e7, #4835c6);
+        font-size: 13px;
+      }
+      .end {
+        text-align: right;
+      }
+      .paging {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin: 18px 0;
+        color: var(--sub);
+        font-size: 12px;
+      }
+      .empty {
+        padding: 48px 15px;
+        text-align: center;
+        color: var(--sub);
+      }
+      .empty h2 {
+        color: var(--ink);
+        margin-bottom: 4px;
+      }
+      .empty button {
+        margin-top: 12px;
+      }
+
+      .page {
+        max-width: 784px;
+        margin: 8px auto 30px;
+      }
+      .page > .title {
+        margin-bottom: 24px;
+      }
+      .columns {
+        display: grid;
+        grid-template-columns: minmax(0, 1.9fr) minmax(232px, 1fr);
+        gap: 16px;
+      }
+      .card {
+        border-radius: 20px;
+        corner-shape: superellipse(1.333);
+        box-shadow: var(--card);
+        padding: 16px;
+        min-width: 0;
+        background: #fff;
+      }
+      .card h2 + small {
+        margin-top: 5px;
+      }
+      .card > h2:first-child,
+      .card > .row:first-child:not(:last-child) {
+        margin-bottom: 14px;
+      }
+      .card td,
+      .card th {
+        padding-inline: 6px;
+      }
+      .card .empty {
+        padding: 18px 4px;
+      }
+      .card .name {
+        gap: 6px;
+      }
+      .well {
+        padding: 12px;
+        border-radius: 12px;
+        background: var(--wash);
+        overflow-wrap: anywhere;
+      }
+      .well p + p {
+        margin-top: 10px;
+      }
+      .line {
+        padding: 12px 0;
+        border-top: 1px solid var(--rule);
+      }
+      .line:last-child {
+        padding-bottom: 0;
+      }
+      label.field {
+        display: grid;
+        gap: 6px;
+        min-width: 0;
+        font-weight: 500;
+      }
+      label.field > * {
+        font-weight: 400;
+      }
+      label.field small {
+        line-height: 18px;
+        letter-spacing: -0.06px;
+        color: #4a4a4a;
+      }
+      select,
+      .field input {
+        width: 100%;
+        height: 30px;
+        background: white;
+        border-radius: 12px;
+        corner-shape: superellipse(1.333);
+        border: none;
+        box-shadow: var(--field);
+        padding: 5px 12px;
+        font-weight: 400;
+        transition: background-color var(--settle);
+      }
+      select {
+        cursor: pointer;
+        appearance: none;
+        padding-right: 34px;
+      }
+      :is(select, .field input):enabled:hover {
+        background-color: var(--wash);
+      }
+      :is(select, .field input):focus-visible {
+        outline: none;
+        background-color: white;
+        box-shadow: var(--field-focus);
+      }
+      .select-box {
+        position: relative;
+        display: grid;
+        min-width: 0;
+      }
+      .select-box svg {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 16px;
+        height: 16px;
+        pointer-events: none;
+      }
+      @media (forced-colors: active) {
+        select {
+          appearance: auto;
+        }
+        .select-box svg {
+          display: none;
+        }
+      }
+      select:disabled {
+        background: var(--wash);
+        color: #777;
+      }
+      input[type="checkbox"] {
+        accent-color: #111;
+        height: 16px;
+        width: 16px;
+        cursor: pointer;
+        flex: none;
+      }
+      .toggle {
+        appearance: none;
+        display: flex;
+        align-items: center;
+        margin: 0;
+        padding: 0 2px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: #ddd;
+        box-shadow: var(--track);
+        transition: background-color 0.1s ease-in-out;
+      }
+      .end-actions {
+        justify-content: flex-end;
+      }
+      input.toggle {
+        width: 32px;
+        height: 16px;
+        flex: none;
+        cursor: pointer;
+      }
+      .toggle:before {
+        content: "";
+        flex: none;
+        width: 16px;
+        height: 12px;
+        border-radius: 6px;
+        background: white;
+        box-shadow: var(--thumb);
+        transition: transform 0.25s var(--spring);
+      }
+      .toggle:checked {
+        background: #101010;
+      }
+      @media (hover: hover) {
+        .toggle:hover {
+          background: #d0d0d0;
+        }
+        .toggle:checked:hover {
+          background: #0a0a0a;
+        }
+      }
+      @media (forced-colors: none) {
+        .toggle:active {
+          background: #c0c0c0;
+        }
+        .toggle:checked:active {
+          background: #101010;
+        }
+      }
+      .toggle:checked:before {
+        transform: translateX(11px);
+      }
+      [aria-invalid="true"] {
+        border-color: #bf271a !important;
+        box-shadow:
+          0 2px 3px -1px #0000000a,
+          0 3px 4px -1.5px #0000000a,
+          0 0 0 1px #bf271a !important;
+        background: #fff6f5 !important;
+      }
+      .error {
+        color: #aa2116;
+        background: #ffedeb;
+        border-radius: 12px;
+        padding: 10px 12px;
+      }
+      dl {
+        margin: 0;
+        display: grid;
+        gap: 3px;
+        overflow-wrap: anywhere;
+      }
+      dt {
+        color: #555;
+        font-size: 12px;
+      }
+      dd {
+        margin: 0 0 8px;
+      }
+      dd:last-child {
+        margin: 0;
+      }
+      .event {
+        padding: 0 0 16px 21px;
+        position: relative;
+      }
+      .event:last-child {
+        padding-bottom: 0;
+      }
+      .event:before {
+        content: "";
+        position: absolute;
+        left: 2px;
+        top: 7px;
+        width: 7px;
+        height: 7px;
+        border-radius: 10px;
+        background: #888;
+      }
+      .event:not(:last-child):after {
+        content: "";
+        position: absolute;
+        left: 5px;
+        top: 17px;
+        width: 1px;
+        bottom: -3px;
+        background: #ddd;
+      }
+      .event:first-of-type:before {
+        background: #222;
+      }
+      dialog {
+        color: inherit;
+        padding: 0;
+        box-shadow: var(--lift);
+        border: none;
+        overflow: auto;
+        max-height: 88dvh;
+        border-radius: 24px;
+        width: min(516px, 94%);
+        overscroll-behavior: contain;
+      }
+      dialog {
+        transition:
+          opacity 150ms ease,
+          transform 150ms ease,
+          display 150ms allow-discrete,
+          overlay 150ms allow-discrete;
+      }
+      dialog::backdrop {
+        background: rgb(0 0 0 / 50%);
+        transition:
+          background-color 150ms ease,
+          display 150ms allow-discrete,
+          overlay 150ms allow-discrete;
+      }
+      dialog:not([open]) {
+        transform: translateY(24px);
+        opacity: 0;
+        transition-duration: 100ms, 150ms, 150ms, 150ms;
+      }
+      dialog:not([open])::backdrop {
+        background: transparent;
+        transition-duration: 100ms;
+      }
+      @starting-style {
+        dialog[open] {
+          transform: translateY(24px);
+          opacity: 0;
+        }
+        dialog[open]::backdrop {
+          background: transparent;
+        }
+      }
+      dialog h2 {
+        font-size: 15px;
+      }
+      dialog > div {
+        padding: 16px 20px;
+      }
+      dialog > div + div {
+        padding-top: 0;
+      }
+      footer {
+        padding: 14px 20px;
+        border-top: 1px solid #eee;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      #menu:has(.presentation) {
+        padding: 6px;
+        width: 276px;
+        animation: fade-filter 0.1s ease;
+      }
+      .presentation .row,
+      .presentation label {
+        min-height: 26px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 6px;
+      }
+      .presentation label {
+        cursor: pointer;
+      }
+      .presentation hr {
+        margin: 7px -6px;
+        border: 0;
+        border-top: 1px solid var(--rule);
+      }
+      .presentation svg {
+        width: 16px;
+        height: 16px;
+      }
+      .presentation button {
+        font: inherit;
+        min-height: 26px;
+        padding: 0 4px;
+        gap: 4px;
+        border-radius: 10px;
+      }
+      .presentation .row:has(.column) {
+        padding: 0 2px;
+      }
+      .presentation .row:has(.column):hover {
+        background: #f7f7f7;
+        border-radius: 10px;
+      }
+      .presentation .column {
+        display: flex;
+        justify-content: space-between;
+      }
+      .column[aria-pressed=] {
+        color: #666;
+      }
+      .presentation .grip {
+        cursor: grab;
+        touch-action: none;
+      }
+      .grip svg {
+        stroke-width: 3;
+      }
+      .presentation .moving {
+        background: #ebebeb;
+        border-radius: 10px;
+      }
+      #menu .presentation b {
+        margin: 0;
+        padding: 0 6px;
+        font: inherit;
+        font-weight: 500;
+        line-height: 26px;
+      }
+      @media (max-width: 767px) {
+        .presentation button,
+        .presentation label {
+          min-height: 42px;
+        }
+      }
+      #menu {
+        position: fixed;
+        z-index: 6;
+        border-radius: 16px;
+        background: white;
+        padding: 6px;
+        min-width: 188px;
+        max-width: 92vw;
+        max-height: min(420px, 80dvh);
+        overflow: auto;
+        box-shadow: var(--lift);
+        animation: drop 0.15s ease;
+      }
+      .choice {
+        display: flex;
+        width: 100%;
+        justify-content: flex-start;
+        gap: 8px;
+        padding: 7px 8px;
+        min-height: 32px;
+        text-align: left;
+        border-radius: 10px;
+        font: inherit;
+        white-space: normal;
+      }
+      .choice svg {
+        color: #595959;
+      }
+      .choice.selected {
+        background: #f3f3f3;
+      }
+      #menu b {
+        display: block;
+        color: #656565;
+        font-size: 12px;
+        margin: 5px 8px;
+      }
+      hr {
+        border: none;
+        border-top: 1px solid #eee;
+        margin: 6px -6px;
+      }
+      #toast {
+        pointer-events: none;
+        position: fixed;
+        z-index: 8;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #161616;
+        color: white;
+        box-shadow: var(--lift);
+        border-radius: 15px;
+        padding: 12px 18px;
+        max-width: 90%;
+        width: max-content;
+      }
+      #toast:not(:empty) {
+        animation: rise 0.2s var(--ease);
+      }
+      #toast:empty {
+        display: none;
+      }
+      #tip {
+        position: fixed;
+        z-index: 7;
+        pointer-events: none;
+        max-width: 240px;
+        background: #242424;
+        color: white;
+        font-size: 12px;
+        border-radius: 9px;
+        padding: 4px 9px;
+        animation: fade 0.1s;
+      }
+      @keyframes drop {
+        from {
+          opacity: 0;
+          transform: translateY(-4px);
+        }
+      }
+      @keyframes fade {
+        from {
+          opacity: 0;
+        }
+      }
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translate(-50%, 8px);
+        }
+      }
+      body.embed {
+        padding: 0;
+        background: white;
+      }
+      .embed aside {
+        display: none;
+      }
+      .embed #options {
+        display: none;
+      }
+      .embed main {
+        border-radius: 0;
+      }
+      @media (min-width: 1450px) {
+        .page {
+          max-width: 860px;
+        }
+      }
+      @media (max-width: 1110px) {
+        .metrics .spark {
+          width: 48px;
+        }
+        .metric {
+          padding: 8px 12px;
+        }
+        .opt {
+          display: none;
+        }
+      }
+      @media (max-width: 960px) {
+        .metrics .spark {
+          display: none;
+        }
+        .metrics .metric {
+          white-space: normal;
+        }
+        .columns {
+          grid-template-columns: minmax(0, 1.7fr) minmax(203px, 1fr);
+        }
+      }
+      @media (max-width: 820px) {
+        .less {
+          display: none;
+        }
+        .metrics .metric {
+          padding-inline: 9px;
+          font-size: 12px;
+        }
+        .metric b {
+          font-size: 14px;
+        }
+        .columns {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 767px) {
+        body {
+          padding: 0;
+          background: white;
+        }
+        main {
+          border-radius: 0;
+          scrollbar-gutter: auto;
+        }
+
+        .mobile {
+          display: inline-flex;
+        }
+        .crumb[data-a="back"] svg + svg {
+          display: none;
+        }
+        .crumb[data-a="back"] {
+          padding: 4px 6px;
+        }
+        header {
+          padding: 12px;
+          gap: 5px;
+        }
+        header .actions {
+          gap: 4px;
+        }
+        .hide-phone,
+        .med {
+          display: none;
+        }
+        #host {
+          padding: 0 12px 30px;
+        }
+        .metrics {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 2px;
+          margin: 0 0 12px;
+        }
+        .metrics .metric {
+          padding: 7px 10px;
+        }
+        .metric:nth-child(odd):before {
+          display: none;
+        }
+        .metrics .spark {
+          width: 45px;
+          display: block;
+        }
+        .query {
+          margin-bottom: 10px;
+        }
+        .query .view {
+          max-width: 126px;
+        }
+        .page {
+          margin-top: 10px;
+        }
+        .page > .title {
+          margin-bottom: 14px;
+        }
+        h1 {
+          font-size: 23px;
+        }
+        td,
+        th {
+          padding-inline: 5px;
+        }
+        td:first-child,
+        th:first-child {
+          padding-left: 6px;
+        }
+        td .name {
+          gap: 7px;
+        }
+        td .avatar {
+          width: 28px;
+          height: 28px;
+          font-size: 11px;
+        }
+        td:last-child {
+          padding-right: 3px;
+        }
+        .card {
+          padding: 14px;
+          border-radius: 16px;
+        }
+        dialog {
+          margin: auto 0 0;
+          width: 100%;
+          max-width: 100%;
+          border-radius: 24px 24px 0 0;
+        }
+
+        dialog > div,
+        footer {
+          padding-inline: 16px;
+        }
+        #savebar {
+          inset-inline: 10px;
+          font-size: 12px;
+        }
+        .choice {
+          min-height: 40px;
+        }
+        .field select,
+        .field input {
+          height: 40px;
+          font-size: 16px;
+        }
+        .icon {
+          min-height: 32px;
+          width: 32px;
+        }
+        .query .icon {
+          width: 27px;
+        }
+      }
+      @media (max-width: 440px) {
+        .tiny {
+          display: none;
+        }
+        .card td,
+        .card th {
+          padding-inline: 3px;
+        }
+        #savebar .pill {
+          padding-inline: 8px;
+        }
+        #savebar {
+          gap: 4px;
+        }
+        .badge {
+          font-size: 11px;
+          padding-inline: 5px;
+        }
+        .card .name {
+          font-size: 12px;
+        }
+        .metric i {
+          display: none;
+        }
+      }
+
+      @media (max-width: 767px) {
+        body {
+          --push: min(calc(88vw + 4px), 364px);
+        }
+        body:not(.embed) #host {
+          padding-bottom: 104px;
+        }
+        aside {
+          width: var(--push);
+          position: fixed;
+          inset: 0 auto 0 0;
+          z-index: 15;
+          visibility: hidden;
+          opacity: 0;
+          transition:
+            opacity 400ms var(--ease),
+            visibility 0s linear 400ms;
+          pointer-events: none;
+          padding: 8px 16px max(16px, env(safe-area-inset-bottom)) 12px;
+        }
+        body:not(.embed) main,
+        body.config #options.hub {
+          transition:
+            translate 400ms var(--ease),
+            border-radius 400ms var(--ease);
+        }
+        .drawer main,
+        body.config.drawer #options.hub {
+          translate: var(--push) 0;
+          border-radius: 55px 0 55px 55px;
+        }
+        .drawer aside {
+          opacity: 1;
+          pointer-events: auto;
+          visibility: visible;
+          transition-delay: 0s;
+        }
+        #primary {
+          gap: 0;
+          padding: 0 10px 76px 0;
+        }
+        #primary button {
+          filter: blur(2px);
+          translate: -60px;
+          opacity: 0;
+          transition:
+            translate 400ms var(--ease),
+            filter 400ms var(--ease),
+            opacity 400ms var(--ease);
+        }
+        .drawer #primary button {
+          filter: blur(0px);
+          translate: 0;
+          opacity: 1;
+          transition-delay: calc(var(--position) * 10ms);
+        }
+        #shade {
+          display: block;
+          position: fixed;
+          inset: 0;
+          left: var(--push);
+          background: black;
+          pointer-events: none;
+          opacity: 0;
+          z-index: 14;
+          border-radius: 55px 0 0 55px;
+          transition: opacity 400ms var(--ease);
+        }
+        .drawer #shade {
+          opacity: 0.7;
+          pointer-events: auto;
+        }
+        aside button {
+          min-height: 44px;
+          font-size: 16px;
+          gap: 12px;
+          border-radius: 16px;
+        }
+        aside button svg {
+          width: 20px;
+          height: 20px;
+        }
+        aside .find {
+          margin-bottom: 10px;
+        }
+        .brand {
+          height: 64px;
+        }
+        aside .owner {
+          position: absolute;
+          top: 16px;
+          right: 16px;
+          width: 44px;
+        }
+        aside .owner .words {
+          display: none;
+        }
+        aside .owner .avatar {
+          width: 30px;
+          height: 30px;
+        }
+        .drawer-actions {
+          position: absolute;
+          bottom: max(20px, env(safe-area-inset-bottom));
+          display: flex;
+          gap: 8px;
+          left: min(calc(50vw - 12px), 245px);
+          translate: -50% 0;
+        }
+        .drawer-actions button {
+          color: #fcfcfc;
+          height: 48px;
+          font-size: 16px;
+          background: #383838;
+          border-radius: 28px;
+          width: auto;
+          padding-inline: 16px;
+        }
+        .drawer-actions .mobile {
+          display: flex;
+          justify-content: center;
+          width: 48px;
+          padding: 0;
+        }
+        .drawer-actions button svg {
+          color: inherit;
+        }
+        #fold,
+        aside .find span:last-child,
+        #fly {
+          display: none;
+        }
+
+        #dock {
+          position: fixed;
+          z-index: 6;
+          inset: auto 12px max(20px, env(safe-area-inset-bottom));
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          gap: 8px;
+          pointer-events: none;
+        }
+        #dock > *,
+        #dock button {
+          pointer-events: auto;
+        }
+        #dock > *,
+        .hub #option-search {
+          height: 56px;
+          background: #ffffffed;
+          backdrop-filter: blur(16px);
+          border-radius: 40px;
+          box-shadow: var(--lift);
+        }
+        #dock button {
+          width: 56px;
+          height: 56px;
+          color: var(--sub);
+        }
+        #dock .row {
+          padding: 4px;
+          gap: 0;
+          max-width: 320px;
+          flex: 1;
+        }
+        #dock .row button {
+          flex: 1;
+          min-width: 0;
+          width: auto;
+          height: 48px;
+          padding: 0;
+        }
+        #dock .here {
+          background: #ededed;
+          color: var(--ink);
+        }
+        #dock svg {
+          width: 20px;
+          height: 20px;
+        }
+        #dock {
+          transition:
+            opacity 400ms var(--ease),
+            scale 400ms var(--ease),
+            visibility 0s linear;
+        }
+        .drawer #dock {
+          opacity: 0;
+          scale: 0.6;
+          visibility: hidden;
+          transition-delay: 0s, 0s, 400ms;
+        }
+        .embed #dock,
+        body:has(#savebar:not([hidden])) #dock,
+        body.config #options:not(.hub),
+        .hub ~ main {
+          display: none;
+        }
+        body.config header {
+          padding-inline: 16px;
+          min-height: 52px;
+          padding-block: 12px;
+        }
+        body.config header .fill {
+          min-height: 0;
+        }
+        .config header:not(:has([data-a="back"])) > .fill {
+          visibility: visible;
+        }
+        .config header .crumb[data-a="nav"] {
+          display: none;
+        }
+        .config header strong {
+          display: none;
+        }
+        .config main {
+          scrollbar-width: none;
+        }
+        .config #host {
+          width: auto;
+        }
+        .config .page > .title {
+          margin-bottom: 32px;
+        }
+        .config .page h1 {
+          font-size: 26px;
+        }
+        body.config #options.hub {
+          width: 100%;
+          overflow: auto;
+          --sub: #606060;
+          color: #101010;
+          color-scheme: light;
+          background: white;
+        }
+        .hub > div {
+          width: 100% !important;
+          height: auto !important;
+          padding: 12px 32px 104px;
+          border: 0 !important;
+        }
+        #options.hub .option-title {
+          margin: 0 0 20px -16px;
+          width: 28px;
+          height: 28px;
+          border-radius: 50%;
+          box-shadow: var(--float);
+          padding: 6px;
+        }
+        .hub .option-title span,
+        .hub .account {
+          display: none;
+        }
+        #options.hub .phone-only {
+          display: block;
+        }
+        .hub h1 {
+          margin-bottom: 24px;
+          font-size: 26px;
+        }
+        .hub #option-search {
+          height: 48px;
+          margin: 0 0 24px;
+          padding: 0 14px;
+          color: #444;
+        }
+        .hub #option-search input::placeholder {
+          color: #505050;
+        }
+        #options.hub nav {
+          padding: 0;
+          overflow: visible;
+        }
+        #options.hub nav .row {
+          font-size: 17px;
+        }
+        #options.hub nav .avatar {
+          display: grid;
+          place-items: center;
+          width: 48px;
+          height: 48px;
+          font-size: 15px;
+          border-radius: 14px;
+        }
+        #options.hub small {
+          color: #606060;
+        }
+        #options.hub nav button {
+          font-size: 15px;
+        }
+        .config header .mobile {
+          height: 28px;
+          width: 28px;
+        }
+        .config .page {
+          margin-top: 8px;
+        }
+        #options.hub nav section {
+          border-radius: 20px;
+          box-shadow: var(--card);
+          padding: 4px 8px;
+        }
+        #options.hub nav button {
+          height: 44px;
+          margin: 0;
+          color: inherit;
+          background: transparent;
+          box-shadow: none;
+        }
+        #options.hub nav button + button {
+          border-top: 1px solid var(--rule);
+          border-radius: 0;
+        }
+        #options.hub svg {
+          color: #606060;
+        }
+        #toast {
+          bottom: 90px;
+        }
+      }
+      @media (forced-colors: active) {
+        input.toggle,
+        input.toggle:hover {
+          forced-color-adjust: none;
+          background: ButtonFace;
+          border-color: ButtonText;
+          box-shadow: none;
+        }
+        .toggle:before {
+          background: ButtonText;
+          box-shadow: none;
+        }
+        input.toggle:checked,
+        input.toggle:checked:hover {
+          background: Highlight;
+        }
+        .toggle:checked:before {
+          background: HighlightText;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after,
+        dialog[open],
+        dialog[open]::backdrop {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      body:not(.ready) :is(#rail, #rail *, #options, #options > div, main, #dock) {
+        transition: none !important;
+      }
+    </style>
+  </head>
+  <body data-page="terms">
+    <aside aria-label="Navigation" id="rail"></aside>
+    <div id="options" inert></div>
+    <div id="shade"></div>
+    <div id="fly" hidden></div>
+    <nav id="dock" aria-label="Accès rapide"></nav>
+    <main>
+      <header></header>
+      <div id="host"></div>
+    </main>
+    <div id="menu" hidden></div>
+    <div id="tip" hidden role="tooltip"></div>
+    <dialog aria-labelledby="dialog-title"></dialog>
+    <div id="toast" role="status"></div>
+    <script>
+      "use strict";
+      const $ = (s) => document.querySelector(s),
+        $$ = (s) => Array.from(document.querySelectorAll(s));
+      const esc = (value) =>
+        String(value ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+      const paths = {
+        eye: "M2 10q8-13 16 0-8 13-16 0z M13 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
+        blind: "M3.5 16.5l13-13 M6 14q-2-1-4-4 4-7 11-5.5 M14.5 6q2 1.5 3.5 4-4 7-11 5.5 M7 10a3 3 0 0 1 3-3",
+        dots: "M7 4h.3M7 10h.3M7 16h.3M13 4h.3M13 10h.3M13 16h.3",
+        order: "M6 16V4L3 7m3-3 3 3 M14 4v12l-3-3m3 3 3-3",
+        bell: "M3 14.5h14c-2-2-2-3-2-6a5 5 0 0 0-10 0c0 3 0 4-2 6M8 17q2 2 4 0M10 2v1.5",
+        sheets: "M3 6l7-3 7 3-7 3z M3 10l7 3 7-3 M3 14l7 3 7-3",
+        side: "M5 3.5h10q2 0 2 2v9q0 2-2 2H5q-2 0-2-2v-9q0-2 2-2z M8 4v12",
+        search: "M14 8.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0 M12.5 12.5l4.3 4.3",
+        file: "M6 2.5h5.5L16 7v8.5q0 2-2 2H6q-2 0-2-2v-11q0-2 2-2 M11 3v4h4 M7.5 10.5h5 M7.5 14h3",
+        user: "M13.2 6a3.2 3.2 0 1 1-6.4 0 3.2 3.2 0 1 1 6.4 0 M3.8 16q0-4.3 6.2-4.3t6.2 4.3q0 1-1 1H4.8q-1 0-1-1",
+        office: "M2 17h16 M4 17V4q0-1.5 1.5-1.5h6Q13 2.5 13 4v13 M13 8h2.5q1.5 0 1.5 1.5V17 M7 6h3 M7 9h3 M7 12h3",
+        box: "M3 8h14v7q0 2-2 2H5q-2 0-2-2z M3 8l2-4q.5-1 1.5-1h7Q14.5 3 15 4l2 4 M8 11h4",
+        card: "M5 4h10q2 0 2 2v8q0 2-2 2H5q-2 0-2-2V6q0-2 2-2 M3 8h14 M6 12h3",
+        settings:
+          "M8 3l2-1 2 1 .5 1.5 2 .8 1.5-.2 1.7 3-1.2 1.3v1.5l1 1.3L16 15l-1.8-.2-1.7 1-.7 1.7H8.2l-.7-1.7-1.7-1L4 15l-1.5-2.8 1-1.3V9.4L2.3 8.1l1.7-3 1.5.2 2-.8z M13 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
+        more: "M4 10h.2M10 10h.2M16 10h.2",
+        left: "M12 5l-5 5 5 5",
+        right: "M8 5l5 5-5 5",
+        down: "M5 8l5 5 5-5",
+        select: "M7 7l3-3 3 3 M7 13l3 3 3-3",
+        plus: "M4 10h12 M10 4v12",
+        close: "M5 5l10 10m0-10L5 15",
+        yes: "M4 10l4 4 8-8",
+        filter: "M3 5h14 M5.5 10h9 M8 15h4",
+        sort: "M6 3h8q3 0 3 3v8q0 3-3 3H6q-3 0-3-3V6q0-3 3-3z M7.5 3v14 M12.5 3v14",
+        addFilter: "M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0 M10 6.5v7 M6.5 10h7",
+        menu: "M3 5h14 M3 10h14 M3 15h14",
+        mail: "M5 4.5h10q2 0 2 2v7q0 2-2 2H5q-2 0-2-2v-7q0-2 2-2 M3 6l7 5 7-5",
+        up: "M10 16V4L5 9m5-5 5 5",
+        desc: "M10 4v12l-5-5m5 5 5-5",
+        refresh: "M16 4v4h-4 M16 8a6.3 6.3 0 1 0 0 5",
+      };
+      const icon = (k) =>
+        ' <svg viewBox="0 0 20 20" aria-hidden="true"' +
+        (k === "more" ? ' style="stroke-width:3"' : "") +
+        '><path d="' +
+        paths[k] +
+        '"/></svg>';
+      const btn = (a, t, c = "", extra = "") =>
+        '<button type="button" class="' + c + '" data-a="' + a + '" ' + extra + ">" + t + "</button>";
+      const ib = (a, k, t, c = "") =>
+        btn(a, icon(k), "icon " + c, 'aria-label="' + esc(t) + '" data-tip="' + esc(t) + '"');
+      const badge = (label, k = "") => '<span class="badge ' + k + '">' + esc(label) + "</span>";
+      const row = (s, c = "") => '<div class="row ' + c + '">' + s + "</div>";
+      const sub = (s) => "<small>" + esc(s) + "</small>";
+      const card = (t, s) => '<section class="card">' + (t ? "<h2>" + t + "</h2>" : "") + s + "</section>";
+      const empty = (t, s, extra = "") => '<div class="empty"><h2>' + t + "</h2>" + s + extra + "</div>";
+      const page = (t, body, extra = "") =>
+        '<div class="page">' + row("<h1>" + esc(t) + "</h1>" + extra, "title gap wrap") + body + "</div>";
+      const money = (n) => new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(n);
+      const clean = (s) =>
+        String(s)
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .trim();
+      const labels = { active: "Actif", waiting: "À signer", draft: "Brouillon", stopped: "Révoqué" };
+      const palette = ["#d9d2ff", "#bbf0fc", "#ffccac", "#ffe486", "#cded9d", "#ffc7df", "#b5e3fc", "#e4d7f4"];
+      const people = [
+        ["Clara Moreau", "Maison Alizé"],
+        ["Hugo Bernard", "Studio Mistral"],
+        ["Nina Lemaire", "Ligne Claire"],
+        ["Gabriel Petit", "Atelier Sève"],
+        ["Alice Durand", "Maison Alizé"],
+        ["Louis Vidal", "Éditions Alma"],
+        ["Camille Roux", "Formes & Bois"],
+        ["Sofia Perez", "Café Tanger"],
+        ["Marc Duval", "Studio Mistral"],
+        ["Eva Laurent", "Bureau Ondine"],
+        ["Simon Girard", "Orée Paris"],
+        ["Manon Collet", "Verre de lune"],
+        ["Sarah Adam", "Atelier Sève"],
+        ["Paul Martin", "Maison Aube"],
+        ["Inès Cohen", "Atelier Nacre"],
+        ["Sami Leroy", "Orée Paris"],
+      ].map(([name, company], i) => ({ name, company, i, email: clean(name).replace(" ", ".") + "@example.com" }));
+      const companies = [...new Set(people.map((p) => p.company))];
+      const providers = ["Mollie", "Logardes"];
+      let accounts = ["Rivage · France", ""],
+        settings = { days: "30", provider: "0", copy: true };
+      const mark = (i) =>
+        '<span class="provider"><span aria-hidden="true" class="logo ' +
+        (i == 1 ? "alt" : "") +
+        '">' +
+        (i == 1 ? "L" : "m") +
+        "</span>" +
+        providers[i] +
+        "</span>";
+      const avatar = (name, i, round = false) =>
+        '<span aria-hidden="true" class="avatar ' +
+        (round ? "round" : "") +
+        '" style="--tone:' +
+        palette[i % 8] +
+        '">' +
+        (name
+          ? name
+              .split(" ")
+              .map((s) => s[0])
+              .slice(0, 2)
+              .join("")
+          : "…") +
+        "</span>";
+      const today = new Date();
+      function date(age) {
+        let d = new Date(today);
+        d.setDate(today.getDate() - age);
+        return d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+      }
+      const records = [
+        [0, "active", 30, 1],
+        [1, "waiting", 45, 2],
+        [2, "active", 90, 3],
+        [3, "draft", 30, 4],
+        [4, "active", 45, 5],
+        [5, "waiting", 30, 6],
+        [6, "active", 30, 7],
+        [7, "active", 90, 9],
+        [8, "stopped", 45, 10],
+        [9, "active", 30, 11],
+        [10, "waiting", 45, 13],
+        [11, "active", 90, 15],
+        [12, "draft", 45, 17],
+        [1, "active", 30, 26],
+        [0, "stopped", 45, 41],
+        [8, "active", 30, 48],
+      ].map(([person, state, days, age], i) => ({
+        id: 1048 - i,
+        person: String(person),
+        state,
+        days: String(days),
+        age,
+        provider: "0",
+        events: [
+          [
+            {
+              active: "Mandat signé",
+              waiting: "Demande de signature envoyée",
+              draft: "Brouillon enregistré",
+              stopped: "Mandat révoqué",
+            }[state],
+            date(age),
+          ],
+        ],
+        last: null,
+      }));
+      let nextId = records[0].id + 1;
+      records[0].external = "MO-8704";
+      const orders = [
+        [1048, 0, 1620],
+        [1046, 1, 640.5],
+        [1044, 1, 2910],
+        [1042, 2, 815],
+        [1046, 2, 1280],
+        [1041, 3, 2420],
+        [1039, 4, 392],
+        [1035, 5, 1830],
+        [1037, 6, 780],
+        [1033, 7, 2310],
+        [1035, 8, 710],
+        [1035, 10, 395],
+        [1039, 10, 1410],
+        [1037, 12, 1200],
+        [1035, 14, 2050],
+        [1033, 15, 480],
+        [1033, 19, 2500],
+        [1035, 22, 280],
+        [1033, 28, 1925],
+        [1034, 49, 1210],
+        [1048, -29, 970],
+        [1044, -42, 1520],
+        [1042, -24, 436],
+        [1035, -15, 1490],
+      ].map(([mandate, age, amount], i) => ({ id: 2316 - i, mandate, age, amount, paid: age >= 0 }));
+      const ref = (m) => "MD-" + m.id;
+      const get = (id) => records.find((m) => m.id == id);
+      const client = (m) => (m.person === "" ? null : people[m.person]);
+      const paid = (id) => orders.filter((o) => o.mandate == id && o.paid);
+      const sum = (os) => money(os.reduce((n, o) => n + o.amount, 0));
+      const status = (m) => badge(labels[m.state], m.state);
+      const pages = {
+        list: ["Mandats SEPA", "file"],
+        customers: ["Clients", "user"],
+        companies: ["Entreprises", "office"],
+        orders: ["Commandes", "box"],
+        partners: ["Prestataires", "card"],
+        settings: ["Paramètres", "settings"],
+      };
+      const main = $("main"),
+        host = $("#host"),
+        menu = $("#menu"),
+        dialog = $("dialog");
+      let route = "list",
+        back = [],
+        edit = null,
+        initial = "",
+        saving = false,
+        next = "",
+        failed = false;
+      let view = "all",
+        query = "",
+        filter = {},
+        sort = "recent",
+        dir = 1,
+        num = 0,
+        orderView = "all",
+        fold = null;
+      const start = () => {
+        view = "all";
+        query = "";
+        filter = {};
+        sort = "recent";
+        dir = 1;
+        num = 0;
+      };
+
+      if (document.body.hasAttribute("data-embedded") || new URLSearchParams(location.search).has("embedded"))
+        document.body.classList.add("embed");
+      const phone = matchMedia("(max-width:767px)"),
+        narrow = matchMedia("(max-width:799px)");
+      const rail = $("#rail"),
+        optionsPanel = $("#options"),
+        fly = $("#fly"),
+        dock = $("#dock");
+      const embedded = document.body.classList.contains("embed");
+      const configRoute = (r) => ["settings", "partners", "partner", "sections"].includes(r.split(":")[0]);
+      const inSettings = () => !embedded && configRoute(route);
+      let workspace = null;
+      function setDrawer(open) {
+        document.body.classList.toggle("drawer", open);
+        main.inert = open || saving;
+        optionsPanel.inert = open || !inSettings();
+        rail.inert = phone.matches && !open;
+        dock.inert = open;
+        const handle = dock.querySelector('[data-a="drawer"]');
+        handle.setAttribute("aria-expanded", open);
+        (open ? rail.querySelector('[data-a="shut"]') : handle)?.focus({ preventScroll: true });
+      }
+      function layout(animate = false) {
+        const config = inSettings(),
+          compact = !phone.matches && (config || (fold ?? narrow.matches));
+        document.body.classList.toggle("config", config);
+        optionsPanel.classList.toggle("hub", route === "sections");
+        optionsPanel.inert = !config;
+        rail.inert = phone.matches && !document.body.classList.contains("drawer");
+        const changed = rail.classList.contains("fold") !== compact;
+        rail.classList.toggle("fold", compact);
+        const toggle = $("#fold");
+        toggle.setAttribute("aria-expanded", !compact);
+        toggle.setAttribute("aria-label", compact ? "Développer la navigation" : "Réduire la navigation");
+        if (changed && animate && !config) {
+          toggle.classList.remove("play");
+          void toggle.offsetWidth;
+          toggle.classList.add("play");
+        }
+        const group = rail.querySelector('[data-a="go:list"]');
+        group.setAttribute("aria-expanded", !compact || !fly.hidden);
+        if (rail.querySelector(".sub.here")) group.classList.toggle("here", compact);
+      }
+      function resizeRail() {
+        if (document.body.classList.contains("drawer")) setDrawer(false);
+        closeFly();
+        if (route === "sections" && !phone.matches) to("settings", { replace: true });
+        else layout();
+      }
+      phone.addEventListener("change", resizeRail);
+      narrow.addEventListener("change", () => {
+        fold = null;
+        resizeRail();
+      });
+      function nav() {
+        const selected =
+          { mandate: "list", create: "list", customer: "customers", company: "companies", order: "orders" }[
+            route.split(":")[0]
+          ] || route;
+        const link = (k) =>
+          btn(
+            "go:" + k,
+            icon(pages[k][1]) + '<span class="words">' + pages[k][0] + "</span>",
+            "",
+            'aria-label="' + pages[k][0] + '" data-nav="' + pages[k][0] + '"',
+          );
+        if (!rail.firstChild) {
+          rail.innerHTML =
+            row(
+              '<span class="mark">' +
+                icon("sheets") +
+                "</span>" +
+                btn("fold", icon("side"), "", 'id="fold" aria-controls="primary"'),
+              "brand",
+            ) +
+            btn(
+              "search",
+              icon("search") +
+                '<span class="fill words" style="text-align:left">Rechercher</span><span class="words">Ctrl K</span>',
+              "find",
+              'aria-label="Rechercher" data-nav="Rechercher"',
+            ) +
+            '<nav id="primary" aria-label="Activité">' +
+            link("orders") +
+            link("customers") +
+            link("companies") +
+            '<div class="cap">Paiement différé</div>' +
+            link("list") +
+            btn("scope:waiting", 'À signer<span class="count"></span>', "sub") +
+            btn("scope:draft", "Brouillons", "sub") +
+            '</nav><div class="drawer-actions">' +
+            link("settings") +
+            ib("shut", "close", "Fermer la navigation", "mobile") +
+            "</div>" +
+            btn("alerts", icon("bell"), "alerts", 'aria-label="Notifications" data-nav="Notifications"') +
+            btn(
+              "demo",
+              '<span class="avatar" style="--tone:#b3f782">AR</span><span class="words fill truncate">Atelier Rivage</span>',
+              "owner",
+              'aria-label="Options de la démo" data-nav="Démo"',
+            );
+          $$("#primary button").forEach((b, i) => b.style.setProperty("--position", i));
+          dock.innerHTML =
+            ib("search", "search", "Rechercher", "pill") +
+            row(
+              ib("go:list", "file", "Mandats SEPA") +
+                ib("go:orders", "box", "Commandes") +
+                ib("go:customers", "user", "Clients") +
+                btn("drawer", icon("menu"), "", 'aria-controls="rail" aria-expanded="false" aria-label="Navigation"'),
+            ) +
+            ib("go:settings", "settings", "Paramètres", "pill");
+          optionsPanel.innerHTML =
+            "<div>" +
+            btn(
+              "exit-settings",
+              icon("left") + "<span>Paramètres</span>",
+              "option-title",
+              'aria-label="Quitter les paramètres"',
+            ) +
+            '<h1 class="phone-only">Paramètres</h1><label id="option-search">' +
+            icon("search") +
+            '<input type="search" aria-label="Rechercher un réglage" placeholder="Rechercher un réglage"></label>' +
+            '<nav aria-label="Paramètres">' +
+            row(
+              '<span class="avatar phone-only" style="--tone:#85ec91">AR</span><span class="fill truncate">Atelier Rivage<small>atelier-rivage.example</small></span><span class="avatar hide-phone" style="--tone:#85ec91">AR</span>',
+              "gap",
+            ) +
+            "<section>" +
+            [
+              ["settings", "file", "Paiement différé"],
+              ["partners", "card", "Prestataires"],
+            ]
+              .map(([key, glyph, label]) =>
+                btn(
+                  "go:" + key,
+                  icon(glyph) +
+                    '<span class="fill" style="text-align:left">' +
+                    label +
+                    '</span><span class="phone-only">' +
+                    icon("right") +
+                    "</span>",
+                ),
+              )
+              .join("") +
+            '</section><div id="option-results" hidden></div><p role="status" hidden>Aucun réglage trouvé</p></nav>' +
+            btn(
+              "demo",
+              '<span class="avatar" style="--tone:#e3ddff">CL</span><span>Camille Legrand<small>boutique@example.com</small></span>',
+              "account",
+            ) +
+            "</div>";
+          $("#option-search input").oninput = filterSettings;
+        }
+        const scope = route === "list" && ["waiting", "draft"].includes(view) ? "scope:" + view : null;
+        const current = configRoute(route) ? "go:settings" : "go:" + selected;
+        function markLink(b, active) {
+          b.classList.toggle("here", active);
+          if (active) b.setAttribute("aria-current", "page");
+          else b.removeAttribute("aria-current");
+        }
+        for (const b of $$("#rail button,#dock button"))
+          markLink(b, b.dataset.a === (scope && b.closest("aside") ? scope : current));
+        const active = route.startsWith("partner:") ? "partners" : route;
+        for (const b of $$("#options nav button")) markLink(b, b.dataset.a === "go:" + active);
+        $("#primary .count").textContent = records.filter((m) => m.state === "waiting").length;
+        $("#option-search input").value = "";
+        filterSettings();
+        layout();
+      }
+      const destinations = [
+        ["settings", "Paiement différé"],
+        ["days", "Délai de paiement"],
+        ["provider", "Prestataire par défaut"],
+        ["copy", "Notifications · Copie des demandes"],
+        ["partners", "Prestataires de paiement"],
+      ];
+      function filterSettings() {
+        const term = clean($("#option-search input").value);
+        const results = $("#option-results");
+        $("#options nav .row").hidden = $("#options section").hidden = !!term;
+        results.hidden = !term;
+        results.innerHTML = term
+          ? destinations
+              .filter(([, label]) => match(label, term))
+              .map(([key, label]) => {
+                const i = clean(label).indexOf(term);
+                const title =
+                  label.slice(0, i) +
+                  "<strong>" +
+                  label.slice(i, i + term.length) +
+                  "</strong>" +
+                  label.slice(i + term.length);
+                return btn("setting:" + key, "<span>" + title + "</span>", "", 'title="' + label + '"');
+              })
+              .join("")
+          : "";
+        $("#options p").hidden = !term || !!results.childElementCount;
+      }
+      function focusSetting(key) {
+        const field = host.querySelector('[name="' + key + '"]');
+        if (field) {
+          field.focus({ preventScroll: true });
+          field.scrollIntoView({
+            block: "center",
+            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+          });
+        }
+      }
+      const listLink = () => rail.querySelector('[data-a="go:list"]');
+      function closeFly(restore = false) {
+        if (fly.hidden) return;
+        fly.hidden = true;
+        listLink().setAttribute("aria-expanded", false);
+        if (restore) listLink().focus();
+      }
+      function showFly(focus) {
+        const trigger = listLink();
+        fly.innerHTML =
+          btn("go:list", "Tous les mandats") + $("#primary .sub").outerHTML + $("#primary .sub:last-child").outerHTML;
+        fly.hidden = false;
+        fly.style.top = Math.min(innerHeight - fly.offsetHeight - 8, trigger.getBoundingClientRect().top - 4) + "px";
+        trigger.setAttribute("aria-expanded", true);
+        if (focus) fly.querySelector("button").focus();
+      }
+      rail.addEventListener("pointerover", (e) => {
+        if (e.pointerType === "touch" || !rail.classList.contains("fold")) return;
+        if (listLink().contains(e.target)) {
+          if (fly.hidden) showFly(false);
+        } else if (e.target.closest("button")) closeFly();
+      });
+      document.addEventListener("pointermove", (e) => {
+        if (
+          !fly.hidden &&
+          e.pointerType !== "touch" &&
+          !fly.contains(e.target) &&
+          !listLink().contains(e.target) &&
+          !fly.contains(document.activeElement)
+        )
+          closeFly();
+      });
+      $("#shade").onclick = () => setDrawer(false);
+      function header(t, a = "", backTo = "", glyph = "file") {
+        $("header").innerHTML =
+          row(
+            (embedded && backTo ? ib("nav", "menu", "Navigation", "pill") : "") +
+              (inSettings() && !backTo ? ib("sections", "left", "Paramètres", "mobile pill") : "") +
+              (backTo ? "" : '<span class="heading-icon">' + icon(glyph) + "</span>") +
+              btn(
+                backTo ? "back" : "nav",
+                (backTo ? icon("left") : "") + icon(glyph),
+                "pill crumb",
+                'aria-label="' + (backTo ? "Retour" : "Navigation") + '"',
+              ) +
+              '<strong class="truncate" style="font-weight:500">' +
+              esc(t) +
+              "</strong>",
+            "fill",
+          ) +
+          row(a, "actions") +
+          '<div id="savebar" role="region" aria-label="Enregistrement" hidden></div>';
+      }
+      function to(r, options = {}) {
+        endFilter();
+        closeMenu();
+        if (dirty() && !options.force) {
+          next = [r, options];
+          return guard();
+        }
+        if (dialog.open) dialog.close();
+        closeFly();
+        if (options.exit && workspace) {
+          ({ route: r, back, scroll: options.scroll } = workspace);
+          workspace = null;
+        } else if (options.pop) {
+          const old = back.pop();
+          r = old?.route || "list";
+          if (old) options.scroll = old.scroll;
+        } else if (!embedded && configRoute(r) && !options.replace && !r.startsWith("partner:")) {
+          if (!inSettings()) workspace = { route, back, scroll: main.scrollTop };
+          back = [];
+        } else if (options.root) {
+          workspace = null;
+          back = [];
+          start();
+          orderView = "all";
+        } else if (!options.replace && r !== route) back.push({ route, scroll: main.scrollTop });
+        if (options.view) view = options.view;
+        if (options.orders) orderView = options.orders;
+        if (route !== r) outage = false;
+        route = r;
+        edit = null;
+        initial = "";
+        nav();
+        render();
+        main.scrollTop = options.scroll || 0;
+        if (route === "sections") {
+          $("#options").scrollTop = 0;
+          $("#options .option-title").focus({ preventScroll: true });
+        } else if (document.activeElement === document.body || options.exit || inSettings()) {
+          const focus = host.querySelector("h1") || $("header strong");
+          focus.tabIndex = -1;
+          focus.focus({ preventScroll: true });
+        }
+        if (options.field) focusSetting(options.field);
+        document.title = $("header strong").textContent + " · Atelier Rivage";
+      }
+      function render() {
+        let [k, id] = route.split(":");
+        switch (k) {
+          case "list":
+            header(
+              "Mandats SEPA",
+              btn("import", "Importer", "pill") +
+                btn("go:create", icon("plus") + "Mandat", "primary", 'aria-label="Créer un mandat"'),
+            );
+            host.innerHTML = metrics() + '<section id="index"></section>';
+            index();
+            break;
+          case "mandate":
+            if (get(id).state !== "draft") detail(get(id));
+            else compose(get(id));
+            break;
+          case "create":
+            compose(null, id);
+            break;
+          case "customers":
+          case "companies":
+            directory(k);
+            break;
+          case "company":
+          case "customer":
+            profile(k, id);
+            break;
+          case "orders":
+            orderList();
+            break;
+          case "order":
+            orderDetail(orders.find((o) => o.id == id));
+            break;
+          case "sections":
+            header("Paramètres");
+            host.replaceChildren();
+            break;
+          case "settings":
+            preferences();
+            break;
+          case "partners":
+            partners();
+            break;
+          case "partner":
+            partner(id);
+            break;
+        }
+      }
+      function metrics() {
+        const latest = orders.filter((o) => o.paid && o.age < 30);
+        const values = Array.from({ length: 10 }, (_, i) =>
+          latest.filter((o) => Math.floor(o.age / 3) === 9 - i).reduce((n, o) => n + o.amount, 0),
+        );
+        const curve = values.map((n, i) => i * 7.5 + "," + (28 - (23 * n) / Math.max(...values))).join(" ");
+        const graph = `<svg class="spark" aria-hidden="true" viewBox="0 0 70 33"><defs><linearGradient id="tint" x2="0" y2="1"><stop stop-color="#b9ddff"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><polygon points="0,32 ${curve} 67.5,32" stroke="none" fill="url(#tint)"/><polyline points="${curve}"/></svg>`;
+        const tile = (a, label, n, extra = "") => btn(a, `<span>${label}<b>${n}</b></span>${extra}`, "metric");
+        return (
+          '<div class="metrics">' +
+          tile("scope:all", "Mandats", records.length) +
+          tile("scope:active", "Actifs", records.filter((m) => m.state === "active").length) +
+          tile("scope:waiting", "En attente de signature", records.filter((m) => m.state === "waiting").length) +
+          tile("recent", "Encaissé sur 30 j", sum(latest), graph) +
+          "</div>"
+        );
+      }
+      const views = { all: "Tous", active: "Actifs", waiting: "À signer", draft: "Brouillons", stopped: "Révoqués" };
+      const sorting = {
+        recent: "Dernière activité",
+        person: "Client",
+        days: "Délai",
+        company: "Entreprise",
+        provider: "Prestataire",
+        state: "Statut",
+      };
+      const display = (key, v) =>
+        ({ days: v + " jours", provider: providers[v], company: companies[v], person: people[v]?.name })[key];
+      const columns = ["company", "state", "days", "provider", "recent"];
+      const hiddenColumns = new Set();
+      const names = { ...sorting, recent: "Activité" };
+      const responsiveness = { company: "less", days: "tiny", provider: "med", recent: "opt" };
+      let hideStopped = false;
+      const fields = { days: "Délai", provider: "Prestataire", company: "Entreprise", person: "Client" };
+      const valuesFor = (k) =>
+        k === "days" ? ["30", "45", "90"] : Object.keys({ provider: providers, company: companies, person: people }[k]);
+      const criterion = (values = [], exclude = false) => ({ values, exclude });
+      let editingFilter = null;
+      function index() {
+        editingFilter = null;
+        $("#index").innerHTML =
+          '<div class="query">' +
+          btn(
+            "views",
+            '<span class="truncate">' + views[view] + "</span>" + icon("select"),
+            "view",
+            'aria-label="Vue, ' + views[view] + '"',
+          ) +
+          ib("filters", "search", "Rechercher et filtrer") +
+          '<div class="search"><div id="chips"></div><input id="q" role="combobox" autocomplete="off" aria-controls="criteria" aria-expanded="false" aria-autocomplete="list"></div>' +
+          ib("clear", "close", "Effacer la recherche et les filtres") +
+          ib("sort", "sort", "Options d’affichage") +
+          '<div id="criteria" role="listbox" aria-label="Filtres" hidden></div></div><div id="results"></div>';
+        $("#q").value = query;
+        $("#criteria").onmousedown = (e) => e.preventDefault();
+        $("#criteria").onpointermove = (e) => {
+          const item = e.target.closest('[role="option"]');
+          if (item) highlight(item);
+        };
+        drawChips();
+        results();
+      }
+      function drawChips() {
+        const current = { ...filter };
+        if (editingFilter) current[editingFilter.key] = editingFilter;
+        const chips = Object.entries(current).map(([k, { values, exclude }]) => {
+          const text = values.map((v) => display(k, v)).join(", ");
+          return btn(
+            "filter:" + k,
+            "<span>" +
+              fields[k] +
+              (exclude ? " n’est pas" : " est") +
+              "</span>" +
+              (text ? "<span>" + esc(text) + "</span>" : ""),
+            "chip" + (editingFilter?.key === k ? " editing" : ""),
+          );
+        });
+        $("#chips").innerHTML =
+          chips.join("") +
+          (Object.values(current).some((f) => f.values.length)
+            ? ib("add-filter", "addFilter", "Ajouter un filtre")
+            : "");
+        const q = $("#q");
+        q.ariaLabel = editingFilter ? "Valeurs pour " + fields[editingFilter.key] : "Rechercher et filtrer les mandats";
+        q.placeholder = chips.length ? "" : "Rechercher et filtrer";
+        q.parentElement.scrollLeft = q.parentElement.scrollWidth;
+      }
+      function highlight(option) {
+        const prev = $("#criteria .highlight");
+        if (prev === option) return;
+        prev?.classList.remove("highlight");
+        if (!option) {
+          $("#q").removeAttribute("aria-activedescendant");
+          return;
+        }
+        option.classList.add("highlight");
+        $("#q").setAttribute("aria-activedescendant", option.id);
+        const box = $("#criteria");
+        if (option.offsetTop < box.scrollTop) box.scrollTop = option.offsetTop;
+        if (option.offsetTop + option.offsetHeight > box.scrollTop + box.clientHeight)
+          box.scrollTop = option.offsetTop + option.offsetHeight - box.clientHeight;
+      }
+      function choices(active) {
+        const q = $("#q"),
+          box = $("#criteria"),
+          key = editingFilter?.key;
+        let i = 0;
+        const option = (action, label, tick = "", selected = false) =>
+          btn(
+            action,
+            (tick ? '<span class="tick">' + (selected ? icon("yes") : "") + "</span>" : "") +
+              '<span class="fill truncate">' +
+              esc(label) +
+              '</span><kbd aria-hidden="true">↵ Entrée</kbd>',
+            tick,
+            'tabindex="-1" role="option" aria-selected="' + selected + '" id="criterion-' + i++ + '"',
+          );
+        if (key) {
+          const { values, exclude } = editingFilter;
+          const items = valuesFor(key).filter((v) => match(display(key, v), q.value));
+          box.innerHTML =
+            (items.map((v) => option("set:" + key + ":" + v, display(key, v), "value", values.includes(v))).join("") ||
+              "<p>Aucune valeur trouvée</p>") +
+            '<hr role="presentation">' +
+            option("operator:is", "Est", "operator", !exclude) +
+            option("operator:not", "N’est pas", "operator", exclude);
+        } else {
+          box.innerHTML =
+            Object.entries(fields)
+              .filter(([k]) => !filter[k])
+              .map(([k, t]) => option("filter:" + k, t))
+              .join("") || "<p>Tous les filtres sont appliqués</p>";
+        }
+        box.classList.toggle("values", !!key);
+        box.ariaMultiSelectable = String(!!key);
+        box.hidden = false;
+        q.ariaExpanded = "true";
+        const relative = $(".query").getBoundingClientRect();
+        const edge = ($(".chip.editing span") || q).getBoundingClientRect();
+        const x = (key ? edge.right + 1 : edge.left) - relative.left;
+        box.style.left = (phone.matches ? 0 : Math.min(Math.max(0, x), relative.width - box.offsetWidth)) + "px";
+        box.style.top =
+          relative.bottom + box.offsetHeight > innerHeight - 8 && relative.top > box.offsetHeight + 6
+            ? -(box.offsetHeight + 3) + "px"
+            : "";
+        highlight(active ? box.querySelector('[data-a="' + active + '"]') : key ? box.querySelector(".value") : null);
+      }
+      function beginFilter(key) {
+        closeMenu();
+        hideTip();
+        const q = $("#q");
+        editingFilter = key ? { key, ...structuredClone(filter[key] || criterion()) } : null;
+        q.value = key ? "" : query;
+        drawChips();
+        q.focus({ preventScroll: true });
+        $("#criteria").scrollTop = 0;
+        choices();
+      }
+      function endFilter(apply = true) {
+        const box = $("#criteria");
+        if (!box || box.hidden) return;
+        const q = $("#q");
+        q.ariaExpanded = "false";
+        q.removeAttribute("aria-activedescendant");
+        box.hidden = true;
+        box.replaceChildren();
+        if (!editingFilter) return;
+        const { key, values, exclude } = editingFilter;
+        editingFilter = null;
+        q.value = query;
+        if (apply) {
+          if (values.length) filter[key] = criterion(values, exclude);
+          else delete filter[key];
+          num = 0;
+          results();
+        }
+        drawChips();
+      }
+      function filterKey(e) {
+        const box = $("#criteria"),
+          q = $("#q");
+        if (!box || (box.hidden && e.target !== q)) return false;
+        if (e.key === "Escape" && !box.hidden) {
+          if (editingFilter) beginFilter();
+          else endFilter(false);
+          return true;
+        }
+        if (e.target !== q) return false;
+        if (["ArrowDown", "ArrowUp"].includes(e.key)) {
+          if (box.hidden) beginFilter();
+          const opts = $$("#criteria button"),
+            idx = opts.indexOf($("#criteria .highlight"));
+          if (opts.length)
+            highlight(opts[e.key === "ArrowDown" ? (idx + 1) % opts.length : idx < 1 ? opts.length - 1 : idx - 1]);
+          return true;
+        }
+        if (e.key === "Enter" && !box.hidden) {
+          const active = $("#criteria .highlight");
+          if (active) active.click();
+          else endFilter();
+          return true;
+        }
+        if (e.key === "Backspace" && !q.value && !editingFilter && Object.keys(filter).length) {
+          delete filter[Object.keys(filter).at(-1)];
+          num = 0;
+          drawChips();
+          results();
+          if (!box.hidden) choices();
+          return true;
+        }
+        return false;
+      }
+      const match = (s, q) => clean(s).includes(clean(q));
+      function list() {
+        const key = (m) =>
+          ({
+            recent: m.age,
+            person: client(m)?.name || "",
+            company: client(m)?.company || "",
+            days: Number(m.days),
+            provider: m.provider,
+            state: labels[m.state],
+          })[sort];
+        return records
+          .filter((m) => {
+            const p = client(m);
+            return (
+              (view === "all" || view === m.state) &&
+              !(hideStopped && m.state === "stopped") &&
+              Object.entries(filter).every(
+                ([k, { values, exclude }]) =>
+                  values.some((v) => (k === "company" ? companies[v] === p?.company : m[k] === v)) !== exclude,
+              ) &&
+              match([ref(m), p?.name, p?.company, p?.email, providers[m.provider], labels[m.state]].join(" "), query)
+            );
+          })
+          .sort((a, b) => dir * (typeof key(a) === "number" ? key(a) - key(b) : key(a).localeCompare(key(b), "fr")));
+      }
+      function table(headers, body, label) {
+        return `<table aria-label="${label}"><thead><tr>${headers.map(([t, c = ""]) => '<th scope="col" class="' + c + '"' + (t ? "" : ' aria-label="Actions"') + ">" + t + "</th>").join("")}</tr></thead><tbody>${body}</tbody></table>`;
+      }
+      function line(link, fields) {
+        return (
+          '<tr data-go="' +
+          link +
+          '">' +
+          fields.map(([s, c = ""]) => '<td class="' + c + '">' + s + "</td>").join("") +
+          "</tr>"
+        );
+      }
+      const nameBtn = (link, n, caption, av = "", context = "") =>
+        btn(
+          "go:" + link,
+          av +
+            "<span><b>" +
+            esc(n) +
+            "</b><small>" +
+            esc(caption) +
+            (context ? '<span class="context">' + esc(context) + "</span>" : "") +
+            "</small></span>",
+          "name",
+        );
+      function results() {
+        $('[data-a="clear"]').hidden = !query && !Object.keys(filter).length;
+        const ms = list(),
+          per = 12,
+          offset = num * per;
+        const h = (k, t) =>
+          btn(
+            "by:" + k,
+            t + (sort === k ? icon((k === "recent") === (dir === 1) ? "desc" : "up") : ""),
+            "",
+            'aria-label="Trier par ' + t + '"',
+          );
+        if (!ms.length) {
+          $("#results").innerHTML = empty(
+            "Aucun mandat trouvé",
+            "Essayez un autre nom ou retirez les filtres.",
+            btn("reset", "Effacer les filtres", "pill"),
+          );
+          return;
+        }
+        const visibleColumns = columns.filter((k) => !hiddenColumns.has(k));
+        $("#results").innerHTML =
+          table(
+            [
+              [h("person", "Client")],
+              ...visibleColumns.map((k) => [h(k, names[k]), responsiveness[k]]),
+              ['<span class="sr">Actions</span>', "end"],
+            ],
+            ms
+              .slice(offset, offset + per)
+              .map((m) => {
+                const p = client(m),
+                  link = "mandate:" + m.id;
+                return line(link, [
+                  [nameBtn(link, p?.name || "Sans client", ref(m), avatar(p?.name, p?.i ?? 2), p?.company)],
+                  ...visibleColumns.map((k) => [
+                    {
+                      company: esc(p?.company || "—"),
+                      state: status(m),
+                      days: m.days + " jours",
+                      provider: mark(m.provider),
+                      recent: m.age ? date(m.age) : "Aujourd’hui",
+                    }[k],
+                    responsiveness[k],
+                  ]),
+                  [ib("actions:" + m.id, "more", "Actions de " + ref(m)), "end"],
+                ]);
+              })
+              .join(""),
+            "Mandats SEPA",
+          ) +
+          `<div class="paging">${ib("prev", "left", "Page précédente")}${offset + 1}–${Math.min(offset + per, ms.length)} sur ${ms.length}${ib("next", "right", "Page suivante")}</div>`;
+        $('#results [data-a="by:' + sort + '"]')
+          ?.closest("th")
+          .setAttribute("aria-sort", (sort === "recent") === (dir === 1) ? "descending" : "ascending");
+        $('[data-a="prev"]').disabled = !num;
+        $('[data-a="next"]').disabled = offset + per >= ms.length;
+      }
+      const customerLink = (m) => btn("go:customer:" + m.person, esc(client(m).name), "link");
+      const companyLink = (m) =>
+        btn("go:company:" + companies.indexOf(client(m).company), esc(client(m).company), "link");
+      const facts = (pairs) =>
+        "<dl>" + pairs.map(([label, value]) => "<dt>" + label + "</dt><dd>" + value + "</dd>").join("") + "</dl>";
+      function detail(m) {
+        const p = client(m),
+          os = paid(m.id);
+        header(
+          ref(m),
+          m.state === "waiting"
+            ? btn("sign:" + m.id, "Simuler la signature", "pill") +
+                btn("remind:" + m.id, "Relancer", "primary", m.last ? "disabled" : "")
+            : btn("go:create:" + m.person, "Nouveau mandat", "pill"),
+          true,
+        );
+        const overview = card(
+          "Mandat SEPA",
+          facts([
+            ["Prestataire", mark(m.provider)],
+            ["Délai de paiement", m.days + " jours après la commande"],
+            ["Référence", m.external || ref(m)],
+          ]),
+        );
+        const history = card(
+          "Historique",
+          m.events.map(([what, when]) => '<div class="event">' + what + sub(when) + "</div>").join(""),
+        );
+        const profile = card(
+          "Client",
+          facts([
+            ["Titulaire", customerLink(m) + sub(p.email)],
+            ["Entreprise", companyLink(m)],
+          ]),
+        );
+        const waiting =
+          m.state === "waiting"
+            ? card(
+                "",
+                row(
+                  icon("mail") +
+                    "<div>" +
+                    (m.last ? "Relance envoyée aujourd’hui" : "Signature en attente") +
+                    sub(
+                      m.last
+                        ? "Une seule relance par mandat pour cette démo."
+                        : "Demande envoyée le " + date(m.age) + " à " + p.email,
+                    ) +
+                    "</div>",
+                  "gap",
+                ),
+              )
+            : "";
+        const pending = orders.filter((o) => o.mandate === m.id && !o.paid);
+        host.innerHTML = page(
+          ref(m),
+          `<div class="columns"><div class="stack">${waiting}${card("Commandes réglées · " + sum(os), ordersTable(os, true))}${pending.length ? card("À prélever", ordersTable(pending, true)) : ""}${history}</div><div class="stack">${profile}${overview}</div></div>`,
+          status(m),
+        );
+      }
+      function directory(k) {
+        const firm = k === "companies";
+        header(pages[k][0], "", false, pages[k][1]);
+        const names = firm ? companies : people.map((p) => p.name);
+        host.innerHTML = table(
+          [[firm ? "Entreprise" : "Client"], ["Actifs"], ["À signer"], ["Réglé", "end med"]],
+          names
+            .map((n, i) => {
+              const link = (firm ? "company:" : "customer:") + i;
+              const ms = records.filter((m) => (firm ? client(m)?.company === n : client(m)?.i === i));
+              const group = people.filter((p) => p.company === n);
+              return line(link, [
+                [
+                  nameBtn(
+                    link,
+                    n,
+                    firm ? group.length + " client" + (group.length > 1 ? "s" : "") : people[i].company,
+                    avatar(n, i, !firm),
+                  ),
+                ],
+                [ms.filter((m) => m.state === "active").length],
+                [ms.filter((m) => m.state === "waiting").length],
+                [sum(ms.flatMap((m) => paid(m.id))), "end med"],
+              ]);
+            })
+            .join(""),
+          pages[k][0],
+        );
+      }
+      function profile(k, id) {
+        const firm = k === "company",
+          t = firm ? companies[id] : people[id].name;
+        const group = firm ? people.filter((p) => p.company === t) : [people[id]];
+        const ms = records.filter((m) => group.includes(client(m)));
+        header(
+          pages[firm ? "companies" : "customers"][0],
+          firm ? "" : btn("go:create:" + id, icon("plus") + "Mandat", "primary"),
+          true,
+          firm ? "office" : "user",
+        );
+        const list = ms.length
+          ? table(
+              [["Mandat"], ["Statut"], ["Délai", "end"]],
+              ms
+                .map((m) =>
+                  line("mandate:" + m.id, [
+                    [nameBtn("mandate:" + m.id, ref(m), firm ? client(m).name : providers[m.provider])],
+                    [status(m)],
+                    [m.days + " jours", "end"],
+                  ]),
+                )
+                .join(""),
+              "Mandats",
+            )
+          : empty("Aucun mandat", "Créez un mandat depuis la fiche client.");
+        const contact = firm
+          ? group.map((p) => btn("go:customer:" + p.i, avatar(p.name, p.i, true) + p.name, "choice")).join("")
+          : btn("go:company:" + companies.indexOf(people[id].company), people[id].company, "link") +
+            sub(people[id].email);
+        const os = ms.flatMap((m) => paid(m.id)).sort((a, b) => a.age - b.age);
+        host.innerHTML = page(
+          t,
+          '<div class="stack">' +
+            card(firm ? "Clients" : "Entreprise", contact) +
+            card("Mandats SEPA", list) +
+            card("Commandes réglées · " + sum(os), ordersTable(os)) +
+            "</div>",
+        );
+      }
+      const orderState = (o) => (o.paid ? badge("Payée") : badge("À prélever", "waiting"));
+      function ordersTable(os, short = false) {
+        if (!os.length) return empty("Aucune commande réglée", "Les paiements confirmés apparaîtront ici.");
+        return table(
+          [
+            ["Commande"],
+            ...(short
+              ? []
+              : [
+                  ["Mandat", "med"],
+                  ["Statut", "tiny"],
+                ]),
+            [short ? (os[0].paid ? "Réglée le" : "Échéance") : "Date", "med"],
+            ["Montant", "end"],
+          ],
+          os
+            .map((o) => {
+              const m = get(o.mandate),
+                link = "order:" + o.id;
+              return line(link, [
+                [nameBtn(link, "#" + o.id, short ? ref(m) : client(m).name)],
+                ...(short
+                  ? []
+                  : [
+                      [btn("go:mandate:" + m.id, ref(m), "link"), "med"],
+                      [orderState(o), "tiny"],
+                    ]),
+                [date(o.age), "med"],
+                [money(o.amount), "end"],
+              ]);
+            })
+            .join(""),
+          "Commandes",
+        );
+      }
+      function orderList() {
+        const options = { all: "Toutes", paid: "Payées", pending: "À prélever", recent: "Payées sur 30 jours" };
+        header("Commandes", btn("orderViews", options[orderView] + icon("down"), "pill"), false, "box");
+        host.innerHTML = ordersTable(
+          orders.filter(
+            (o) =>
+              orderView === "all" ||
+              (orderView === "pending" ? !o.paid : o.paid && (orderView !== "recent" || o.age < 30)),
+          ),
+        );
+      }
+      function orderDetail(o) {
+        const m = get(o.mandate);
+        header("Commandes", "", true, "box");
+        host.innerHTML = page(
+          "#" + o.id,
+          card(
+            "Paiement différé",
+            facts([
+              ["Montant", money(o.amount)],
+              [o.paid ? "Payée le" : "Échéance", date(o.age)],
+              ["Mandat SEPA", btn("go:mandate:" + m.id, ref(m), "link")],
+              ["Délai", m.days + " jours"],
+              ["Prestataire", mark(m.provider)],
+              ["Client", customerLink(m)],
+              ["Entreprise", companyLink(m)],
+            ]),
+          ),
+          orderState(o),
+        );
+      }
+
+      let outage = false;
+      function notice(t) {
+        clearTimeout(notice.timer);
+        $("#toast").textContent = t;
+        notice.timer = setTimeout(() => ($("#toast").textContent = ""), 3400);
+      }
+      function modal(t, body, actions = "", cancel = "Annuler") {
+        closeMenu();
+        dialog.innerHTML =
+          row('<h2 id="dialog-title">' + esc(t) + "</h2>" + ib("cancel", "close", "Fermer"), "between") +
+          "<div>" +
+          body +
+          "</div>" +
+          (actions ? "<footer>" + btn("cancel", cancel) + actions + "</footer>" : "");
+        if (!dialog.open) dialog.showModal();
+        (dialog.querySelector("[autofocus]") || dialog.querySelector("button")).focus();
+      }
+      const field = (key, label, options, help = "") =>
+        `<label class="field">${label}<span class="select-box"><select name="${key}">${options.map(([v, t, disabled]) => `<option value="${esc(v)}" ${String(v) === edit[key] ? "selected" : ""} ${disabled ? "disabled" : ""}>${esc(t)}</option>`).join("")}</select>${icon("select")}</span>${help ? sub(help) : ""}</label>`;
+      const dayField = () =>
+        field(
+          "days",
+          "Délai de paiement",
+          [30, 45, 90].map((d) => [d, d + " jours"]),
+          "À compter de la date de la commande.",
+        );
+      const providerField = () =>
+        field(
+          "provider",
+          "Prestataire",
+          providers.map((p, i) => [i, p + (accounts[i] ? "" : " · À configurer"), !accounts[i]]),
+        );
+      const dirty = () => !!edit && initial !== JSON.stringify(edit);
+      const drafting = () => ["create", "mandate"].includes(route.split(":")[0]);
+      const errorBox = '<div role="alert" class="error" hidden id="error"></div>';
+      function editMode(values) {
+        edit = { ...values };
+        initial = JSON.stringify(edit);
+        failed = false;
+      }
+      function bar() {
+        const el = $("#savebar");
+        el.hidden = !dirty() && !saving;
+        for (const c of $("header").children) if (c !== el) c.inert = !el.hidden;
+        el.innerHTML =
+          '<span role="status" class="truncate">' +
+          (saving ? "Enregistrement…" : failed ? "Échec de l’enregistrement" : "Modifications non enregistrées") +
+          "</span>" +
+          row(
+            btn("discard", "Annuler") +
+              btn(
+                "save",
+                failed ? "Réessayer" : drafting() ? "Enregistrer le brouillon" : "Enregistrer",
+                "primary",
+                "data-save",
+              ),
+          );
+        if (saving) $$("#savebar button").forEach((b) => (b.disabled = true));
+      }
+      function compose(m, person) {
+        header(m ? ref(m) : "Nouveau mandat", "", true);
+        editMode({
+          person: m?.person ?? person ?? "",
+          provider: m?.provider ?? settings.provider,
+          days: m?.days ?? settings.days,
+        });
+        const clientField = field("person", "Client", [
+          ["", "Sélectionner un client"],
+          ...people.map((p) => [p.i, p.name + " · " + p.company]),
+        ]);
+        const summary = card("Demande de signature", '<div id="preview"></div>');
+        host.innerHTML = page(
+          "Mandat SEPA",
+          `<div class="stack">${errorBox}<div class="columns"><div class="stack">${card("Titulaire", clientField + '<div id="recipient"></div>')}${card("Conditions", '<div class="stack">' + dayField() + providerField() + "</div>")}</div>${summary}</div>
+ ${row(btn("save", "Enregistrer le brouillon", "pill", "data-save") + btn("send", "Vérifier et envoyer", "primary"), "wrap end-actions")}</div>`,
+          badge("Brouillon", "draft"),
+        );
+        summaryText();
+        bar();
+      }
+      function summaryText() {
+        const p = client(edit);
+        $("#recipient").innerHTML = p ? '<div style="margin-top:10px">' + esc(p.company) + sub(p.email) + "</div>" : "";
+        $("#preview").innerHTML =
+          facts([
+            ["Destinataire", p ? esc(p.name) : "À renseigner"],
+            ["Prestataire", mark(edit.provider)],
+            ["Échéance", edit.days + " jours après la commande"],
+          ]) +
+          '<p class="well" style="margin-top:16px">Le mandat reste en brouillon jusqu’à l’envoi de la demande de signature.</p>';
+      }
+      function preferences() {
+        header("Paramètres", "", false, "settings");
+        editMode(settings);
+        host.innerHTML = page(
+          "Paiement différé",
+          `<div class="prefs stack">${errorBox}
+            <section class="pref-group"><h2>Nouveaux mandats</h2>
+             <div class="card stack">${dayField()}${providerField()}${sub("Les mandats existants et les brouillons conservent leurs conditions.")}</div>
+            </section>
+            <section class="pref-group"><h2>Notifications</h2>
+             <div class="card"><label class="row gap switch-row">${icon("mail")}<span class="fill"><span id="copy-label">M’envoyer une copie des demandes de signature</span><small id="copy-hint">La copie sera adressée à boutique@example.com.</small></span><input type="checkbox" role="switch" aria-labelledby="copy-label" aria-describedby="copy-hint" class="toggle" name="copy" ${edit.copy ? "checked" : ""}></label></div>
+            </section>
+            <section class="pref-group"><h2>Intégrations</h2>
+              <div class="card settings-links">${btn("go:partners", icon("card") + '<span class="fill">Prestataires de paiement' + sub("Gérez les comptes et les imports SEPA.") + "</span>" + icon("right"), "choice")}</div>
+            </section>
+            ${row(btn("outage", "Simuler un échec de sauvegarde", "link"), "wrap")}</div>`,
+        );
+        bar();
+      }
+      function partners() {
+        header("Prestataires", "", false, "card");
+        host.innerHTML = page(
+          "Prestataires de paiement",
+          '<div class="stack">' +
+            providers
+              .map((p, i) =>
+                card(
+                  "",
+                  row(
+                    mark(i) +
+                      badge(accounts[i] ? "Connecté" : "À configurer", accounts[i] ? "active" : "") +
+                      btn("go:partner:" + i, accounts[i] ? "Gérer" : "Configurer", "pill"),
+                    "between wrap",
+                  ) +
+                    (accounts[i]
+                      ? row(
+                          "<div>" +
+                            esc(accounts[i]) +
+                            sub(
+                              records.filter((m) => m.provider == i && m.state === "active").length + " mandats actifs",
+                            ) +
+                            "</div>" +
+                            btn("import:" + i, "Importer", "link"),
+                          "line between",
+                        )
+                      : sub("Associez un compte pour importer ou envoyer des mandats.")),
+                ),
+              )
+              .join("") +
+            "</div>",
+        );
+      }
+      const accountOptions = ["Rivage · France", "Rivage · Europe"];
+      function partner(id) {
+        header("Prestataires", "", true, "card");
+        editMode({ account: accounts[id] });
+        const connected = !!accounts[id];
+        host.innerHTML = page(
+          providers[id],
+          `<div class="stack">${errorBox}
+ ${card(
+   "Compte de paiement",
+   '<div class="stack">' +
+     (connected
+       ? facts([["Compte associé", esc(accounts[id])]])
+       : field("account", "Compte de démonstration", [
+           ["", "Choisir un compte"],
+           ...accountOptions.map((a) => [a, a]),
+         ])) +
+     sub("Aucun accès externe. Les comptes et les mandats sont fictifs.") +
+     (connected
+       ? btn("import:" + id, "Importer des mandats", "pill")
+       : row(btn("save", "Connecter", "primary", "data-save"), "end-actions")) +
+     "</div>",
+ )}
+ ${connected ? card("Mandats SEPA", row(sub("Consultez les mandats associés à ce compte.") + btn("providerList:" + id, "Voir les mandats", "link"), "between wrap")) : ""}</div>`,
+          badge(connected ? "Connecté" : "À configurer", connected ? "active" : ""),
+        );
+        bar();
+      }
+      function error(msg, name) {
+        const alert = $("#error");
+        alert.hidden = false;
+        alert.textContent = msg;
+        alert.scrollIntoView({ block: "nearest" });
+        if (name) {
+          const el = $('[name="' + name + '"]');
+          el.setAttribute("aria-invalid", "true");
+          el.focus();
+        }
+      }
+      function guard() {
+        modal(
+          "Modifications non enregistrées",
+          "<p>Si vous quittez maintenant, vos modifications seront perdues.</p>",
+          btn("leave", "Ignorer les modifications", "danger") +
+            btn("saveLeave", drafting() ? "Garder le brouillon" : "Enregistrer", "primary"),
+          "Revenir",
+        );
+      }
+      function record(sent) {
+        const old = route.startsWith("mandate:") ? get(route.split(":")[1]) : null;
+        const m = {
+          ...old,
+          ...edit,
+          id: old?.id ?? nextId++,
+          age: 0,
+          state: sent ? "waiting" : "draft",
+          last: null,
+          events: [
+            [sent ? "Demande de signature envoyée" : "Brouillon enregistré", "Aujourd’hui"],
+            ...(old?.events || []),
+          ],
+        };
+        if (old) records.splice(records.indexOf(old), 1);
+        records.unshift(m);
+        return m;
+      }
+      function save(leave = false) {
+        if (saving) return;
+        dialog.close();
+        const lastField = document.activeElement?.name;
+        if (route.startsWith("partner:") && !edit.account)
+          return error("Choisissez un compte avant de vous connecter.", "account");
+        saving = true;
+        bar();
+        main.inert = true;
+        setTimeout(() => {
+          saving = false;
+          main.inert = false;
+          if (outage) {
+            outage = false;
+            failed = true;
+            bar();
+            error("Connexion interrompue. Vos modifications sont toujours ici. Réessayez pour les enregistrer.");
+            return;
+          }
+          const draft = drafting();
+          const saved = draft ? record(false) : null;
+          if (route === "settings") settings = { ...edit };
+          else if (route.startsWith("partner:")) accounts[route.split(":")[1]] = edit.account;
+          edit = null;
+          if (leave) to(...next);
+          else if (draft) {
+            start();
+            to("list", { root: true, view: "draft" });
+          } else {
+            render();
+            (lastField ? host.querySelector('[name="' + lastField + '"]') : null)?.focus({ preventScroll: true });
+            if (document.activeElement === document.body)
+              host.querySelector("select,button")?.focus({ preventScroll: true });
+          }
+          notice(
+            draft
+              ? ref(saved) + " enregistré en brouillon"
+              : route === "settings"
+                ? "Paramètres enregistrés"
+                : "Compte connecté",
+          );
+        }, 340);
+      }
+      function email(reminder) {
+        const m = reminder ? get(reminder) : edit,
+          p = client(m);
+        if (!p)
+          return error(
+            "Choisissez un client pour envoyer la demande. Vous pouvez aussi enregistrer ce brouillon.",
+            "person",
+          );
+        if (reminder && (m.state !== "waiting" || m.last)) return;
+        const t = reminder ? "Relancer " + p.name : "Envoyer la demande de signature";
+        modal(
+          t,
+          `<div class="stack">${facts([["À", esc(p.name) + " · " + esc(p.email)], ...(!reminder && settings.copy ? [["Copie", "boutique@example.com"]] : [])])}
+ <div class="well"><strong>${reminder ? "Rappel · " : ""}Votre mandat SEPA à signer</strong><p>Bonjour ${p.name.split(" ")[0]},</p><p>Pour régler vos commandes à ${m.days} jours, signez votre mandat SEPA avec ${providers[m.provider]}.</p><p>Atelier Rivage</p></div>${sub("Démonstration · Aucun e-mail ne sera envoyé.")}</div>`,
+          btn("confirmSend:" + (reminder || ""), reminder ? "Envoyer la relance" : "Envoyer", "primary"),
+        );
+      }
+      function deliver(id) {
+        const m = id ? get(id) : record(true);
+        if (id) {
+          if (m.last || m.state !== "waiting") return;
+          m.last = true;
+          m.age = 0;
+          m.events.unshift(["Relance envoyée", "Aujourd’hui"]);
+        } else {
+          edit = null;
+          start();
+        }
+        dialog.close();
+        to("mandate:" + m.id, { replace: !id });
+        notice(id ? "Relance simulée" : "Demande envoyée en simulation");
+      }
+      function imports(id) {
+        if (id === undefined) {
+          return modal(
+            "Importer des mandats",
+            sub("Choisissez un compte de démonstration.") +
+              providers
+                .map((p, i) =>
+                  btn(
+                    (accounts[i] ? "import:" : "go:partner:") + i,
+                    mark(i) + '<span class="fill"></span>' + esc(accounts[i] || "Configurer") + icon("right"),
+                    "choice",
+                  ),
+                )
+                .join(""),
+          );
+        }
+        const batch = [13, 14, 15, 0, null].map((person, i) => ({
+          person,
+          external: (id == 0 ? "MO" : "LO") + "-" + (8701 + i),
+          days: String([45, 90, 30, 30, 45][i]),
+          provider: id,
+        }));
+        const duplicate = (m) => records.some((r) => r.provider === id && r.external === m.external);
+        const choices = batch.map((m, i) => {
+          const problem = m.person === null ? "Client introuvable" : duplicate(m) ? "Déjà importé" : "";
+          return `<label class="row gap line"><input type="checkbox" name="import" value="${i}" ${problem ? "disabled" : "checked"}><span class="fill">${people[m.person]?.name || "Contact externe"}${sub(m.external + " · " + m.days + " jours")}</span>${problem ? badge(problem) : badge("Prêt", "active")}</label>`;
+        });
+        modal(
+          "Importer depuis " + providers[id],
+          `<div class="stack">${sub("Exemple local · Les mandats déjà signés seront actifs. Aucun e-mail ne partira.")}<div>${choices.join("")}</div></div>`,
+          btn("confirmImport", "Importer", "primary"),
+        );
+        const selected = () => $$("input[name=import]:checked").map((el) => batch[el.value]);
+        function update() {
+          const b = $("[data-a=confirmImport]");
+          b.disabled = !selected().length;
+          b.textContent = "Importer (" + selected().length + ")";
+        }
+        $$("input[name=import]").forEach((el) => (el.onchange = update));
+        update();
+        $("[data-a=confirmImport]").onclick = () => {
+          const items = selected();
+          items.forEach((item) =>
+            records.unshift({
+              ...item,
+              person: String(item.person),
+              id: nextId++,
+              state: "active",
+              events: [["Importé depuis " + providers[id], "Aujourd’hui"]],
+              age: 0,
+            }),
+          );
+          dialog.close();
+          to("list", { root: true });
+          filter.provider = criterion([id]);
+          index();
+          notice(items.length + " mandat" + (items.length > 1 ? "s importés" : " importé"));
+        };
+      }
+
+      let anchor = null;
+      function closeMenu(focus = false) {
+        if (menu.hidden) return;
+        menu.hidden = true;
+        anchor?.setAttribute("aria-expanded", "false");
+        if (focus) anchor?.focus();
+        anchor = null;
+      }
+      function pop(el, items) {
+        const same = anchor === el && !menu.hidden;
+        closeMenu();
+        if (same) return;
+        anchor = el;
+        el.setAttribute("aria-expanded", "true");
+        menu.innerHTML = items
+          .map((x) =>
+            typeof x === "string"
+              ? x
+              : btn(
+                  x[0],
+                  (x[3] ? icon(x[3]) : "") + '<span class="fill">' + esc(x[1]) + "</span>" + (x[2] ? icon("yes") : ""),
+                  "choice " + (x[2] ? "selected" : ""),
+                  typeof x[2] === "boolean" ? 'aria-pressed="' + x[2] + '"' : "",
+                ),
+          )
+          .join("");
+        menu.hidden = false;
+        const r = el.getBoundingClientRect(),
+          w = menu.offsetWidth,
+          h = menu.offsetHeight;
+        const left = el.dataset.a === "sort" ? r.right - w : r.left;
+        menu.style.left = Math.max(8, Math.min(innerWidth - w - 8, left)) + "px";
+        menu.style.top =
+          Math.max(
+            6,
+            Math.min(innerHeight - h - 6, r.bottom + 6 + h > innerHeight && r.top > h ? r.top - h - 6 : r.bottom + 6),
+          ) + "px";
+        menu.querySelector(".selected,button")?.focus({ preventScroll: true });
+      }
+      function showColumns(trigger) {
+        const column = (k) =>
+          row(
+            btn(
+              "move:" + k,
+              icon("dots"),
+              "grip",
+              'aria-label="Déplacer ' + names[k] + '" title="Glisser ou utiliser les flèches haut et bas"',
+            ) +
+              btn(
+                "column:" + k,
+                names[k] + icon(hiddenColumns.has(k) ? "blind" : "eye"),
+                "fill column",
+                'aria-pressed="' + !hiddenColumns.has(k) + '"',
+              ),
+          );
+        pop(trigger, [
+          '<div class="presentation">' +
+            row(
+              icon("order") + '<span class="fill">Trier par</span>' + btn("order-key", sorting[sort] + icon("select")),
+            ) +
+            "<label>" +
+            icon("box") +
+            '<span class="fill">Masquer les révoqués</span><input id="hide-stopped" class="toggle" type="checkbox" role="switch" ' +
+            (hideStopped ? "checked" : "") +
+            '></label><hr><b>Colonnes</b><div id="visible-order">' +
+            columns.map(column).join("") +
+            "</div></div>",
+        ]);
+        if (menu.hidden) return;
+        $("#hide-stopped").onchange = (e) => {
+          hideStopped = e.target.checked;
+          num = 0;
+          results();
+        };
+        const order = $("#visible-order");
+        function move(grip, to) {
+          const from = columns.indexOf(grip.dataset.a.split(":")[1]);
+          if (to === from || to < 0 || to >= columns.length) return;
+          columns.splice(to, 0, columns.splice(from, 1)[0]);
+          const row = order.children[to];
+          row.insertAdjacentElement(from < to ? "afterend" : "beforebegin", grip.parentElement);
+          grip.focus({ preventScroll: true });
+          results();
+        }
+        order.onkeydown = (e) => {
+          if (!e.target.matches(".grip") || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
+          e.preventDefault();
+          e.stopPropagation();
+          move(e.target, columns.indexOf(e.target.dataset.a.split(":")[1]) + (e.key === "ArrowUp" ? -1 : 1));
+        };
+        order.onpointerdown = (e) => {
+          const grip = e.target.closest(".grip");
+          if (!grip) return;
+          const item = grip.parentElement;
+          order.setPointerCapture(e.pointerId);
+          item.classList.add("moving");
+          order.onpointermove = (p) =>
+            move(
+              grip,
+              Math.max(
+                0,
+                Math.min(
+                  columns.length - 1,
+                  Math.floor((p.clientY - order.getBoundingClientRect().top) / item.offsetHeight),
+                ),
+              ),
+            );
+          order.onlostpointercapture = () => {
+            order.onpointermove = null;
+            item.classList.remove("moving");
+          };
+        };
+      }
+      const pairs = (obj, prefix, current) => Object.entries(obj).map(([k, v]) => [prefix + ":" + k, v, k === current]);
+      function search() {
+        modal(
+          "Rechercher",
+          '<label class="field"><input autofocus id="global" type="search" placeholder="Client, entreprise, mandat ou commande…" aria-label="Rechercher"></label><div id="hits" style="margin-top:10px"></div>',
+        );
+        const hits = [
+          ...Object.entries(pages).map(([id, [label, glyph]]) => [id, label, glyph]),
+          ...people.map((p) => ["customer:" + p.i, p.name, "user"]),
+          ...companies.map((c, i) => ["company:" + i, c, "office"]),
+          ...records.map((m) => ["mandate:" + m.id, ref(m) + " · " + (client(m)?.name || "Brouillon"), "file"]),
+          ...orders.map((o) => ["order:" + o.id, "#" + o.id + " · " + client(get(o.mandate)).name, "box"]),
+        ];
+        const fill = () => {
+          $("#hits").innerHTML =
+            hits
+              .filter(([, t]) => match(t, $("#global").value))
+              .slice(0, 8)
+              .map(([id, t, g]) => btn("go:" + id, icon(g) + esc(t), "choice"))
+              .join("") || empty("Aucun résultat", "Essayez un autre terme.");
+        };
+        $("#global").oninput = fill;
+        fill();
+      }
+      function run(el) {
+        const action = el.dataset.a,
+          [a, k, v] = action.split(":");
+        const origin = menu.contains(el) ? anchor : el;
+        if (menu.contains(el) && !["move", "column"].includes(a)) closeMenu();
+        switch (a) {
+          case "setting": {
+            const target = k === "partners" ? "partners" : "settings";
+            if (target !== route) return to(target, { field: k });
+            $("#option-search input").value = "";
+            filterSettings();
+            if (k === target) host.querySelector("h1")?.focus();
+            else focusSetting(k);
+            return;
+          }
+          case "go":
+            if (k === "settings" && !embedded && phone.matches && !optionsPanel.contains(el)) return to("sections");
+            return to(action.slice(3), { root: !!pages[k] });
+          case "back":
+            return to("list", { pop: true });
+          case "fold":
+            fold = !rail.classList.contains("fold");
+            closeFly();
+            layout(true);
+            return;
+          case "drawer":
+            return setDrawer(true);
+          case "shut":
+            return setDrawer(false);
+          case "sections":
+            return to("sections");
+          case "exit-settings":
+            return to("list", { exit: true, root: true });
+          case "nav":
+            if (phone.matches && !embedded) return setDrawer(true);
+            return pop(el, [
+              ...Object.entries(pages).map(([id, [label, glyph]]) => ["go:" + id, label, route === id, glyph]),
+              "<hr>",
+              ["search", "Rechercher", false, "search"],
+              ["demo", "Options de la démo"],
+            ]);
+          case "demo":
+            return modal(
+              "Atelier Rivage · Démo",
+              "<p>Ce prototype utilise des données fictives. Les changements restent en mémoire jusqu’au rechargement. Aucun paiement ni e-mail réel.</p>",
+              btn("restart", "Réinitialiser la démo", "pill"),
+              "Fermer",
+            );
+          case "restart":
+            return modal(
+              "Repartir de zéro ?",
+              "Les brouillons et les modifications de cette session seront perdus.",
+              btn("reload", "Réinitialiser", "danger"),
+            );
+          case "reload":
+            return location.reload();
+          case "search":
+            return search();
+          case "views":
+            return pop(el, pairs(views, "view", view));
+          case "view":
+            view = k;
+            if (k === "stopped") hideStopped = false;
+            num = 0;
+            nav();
+            index();
+            $('[data-a="views"]').focus({ preventScroll: true });
+            return;
+          case "alerts": {
+            const count = records.filter((m) => m.state === "waiting").length;
+            return modal(
+              "Notifications",
+              count ? btn("scope:waiting", "À signer · " + count, "choice") : "<p>Aucune signature en attente</p>",
+              "",
+              "Fermer",
+            );
+          }
+          case "scope":
+            hideStopped = false;
+            return to("list", { root: true, view: k });
+          case "providerList":
+            to("list", { root: true });
+            filter.provider = criterion([k]);
+            index();
+            return;
+          case "recent":
+            return to("orders", { root: true, orders: "recent" });
+          case "orderViews":
+            return pop(
+              el,
+              pairs(
+                { all: "Toutes", paid: "Payées", pending: "À prélever", recent: "Payées sur 30 jours" },
+                "orders",
+                orderView,
+              ),
+            );
+          case "orders":
+            orderView = k;
+            render();
+            return;
+          case "filters":
+          case "add-filter":
+            endFilter();
+            return beginFilter();
+          case "filter":
+            endFilter();
+            return beginFilter(k);
+          case "set": {
+            const values = editingFilter.values;
+            if (values.includes(v)) values.splice(values.indexOf(v), 1);
+            else values.push(v);
+            $("#q").value = "";
+            drawChips();
+            choices(action);
+            return;
+          }
+          case "operator":
+            editingFilter.exclude = k === "not";
+            drawChips();
+            choices(action);
+            return;
+          case "sort":
+            return showColumns(el);
+          case "move":
+            return;
+          case "column": {
+            const hidden = hiddenColumns.has(k);
+            if (hidden) hiddenColumns.delete(k);
+            else hiddenColumns.add(k);
+            el.ariaPressed = String(hidden);
+            el.innerHTML = names[k] + icon(hidden ? "eye" : "blind");
+            results();
+            return;
+          }
+          case "order-key":
+            return pop(origin, [
+              "<b>Trier par</b>",
+              ...pairs(sorting, "sort-key", sort),
+              "<hr>",
+              ["dir:1", sort === "recent" ? "Plus récent" : "Croissant", dir === 1, "up"],
+              ["dir:-1", sort === "recent" ? "Plus ancien" : "Décroissant", dir === -1, "desc"],
+            ]);
+          case "sort-key":
+          case "by":
+            dir = sort === k ? (a === "by" ? -dir : dir) : 1;
+            sort = k;
+            num = 0;
+            results();
+            (a === "by" ? $('#results [data-a="by:' + k + '"]') : origin)?.focus({ preventScroll: true });
+            return;
+          case "dir":
+            dir = Number(k);
+            num = 0;
+            results();
+            origin?.focus({ preventScroll: true });
+            return;
+          case "reset":
+            start();
+            hideStopped = false;
+            nav();
+            index();
+            return;
+          case "clear":
+            filter = {};
+            drawChips();
+            query = "";
+            num = 0;
+            $("#q").value = "";
+            results();
+            $("#q").focus();
+            return;
+          case "next":
+          case "prev":
+            num += a === "next" ? 1 : -1;
+            results();
+            const paging = $('.paging [data-a="' + a + '"]:enabled') || $(".paging button:enabled");
+            paging?.focus({ preventScroll: true });
+            main.scrollTop = 0;
+            return;
+          case "actions": {
+            let m = get(k);
+            return pop(el, [
+              ["go:mandate:" + k, m.state === "draft" ? "Reprendre le brouillon" : "Voir le mandat"],
+              ...(m.state === "waiting" && !m.last ? [["remind:" + k, "Relancer"]] : []),
+              ...(client(m) ? [["go:customer:" + m.person, "Voir le client"]] : []),
+            ]);
+          }
+          case "cancel":
+            dialog.close();
+            return;
+          case "send":
+            return email();
+          case "sign": {
+            const m = get(k);
+            if (m.state !== "waiting") return;
+            m.state = "active";
+            m.age = 0;
+            m.events.unshift(["Signature simulée", "Aujourd’hui"]);
+            nav();
+            render();
+            notice("Mandat actif · Aucun prélèvement");
+            return;
+          }
+          case "remind":
+            return email(k);
+          case "confirmSend":
+            return deliver(k);
+          case "import":
+            return imports(k);
+          case "save":
+            return save();
+          case "discard":
+            edit = null;
+            outage = false;
+            render();
+            host.querySelector("select,input,button")?.focus({ preventScroll: true });
+            notice("Modifications annulées");
+            return;
+          case "leave":
+            edit = null;
+            outage = false;
+            return to(...next);
+          case "saveLeave":
+            return save(true);
+          case "outage":
+            outage = !outage;
+            el.textContent = outage ? "Annuler la simulation" : "Simuler un échec de sauvegarde";
+            notice(outage ? "La prochaine sauvegarde échouera une fois." : "Simulation annulée");
+            return;
+        }
+      }
+      document.addEventListener("click", (e) => {
+        if (saving) return;
+        hideTip();
+        if (e.target === dialog) {
+          const r = dialog.getBoundingClientRect();
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+          return;
+        }
+        if (e.target.id === "q") {
+          if ($("#criteria").hidden) beginFilter();
+          return;
+        }
+        if (!e.target.closest("#criteria,#chips")) endFilter();
+        const b = e.target.closest("button[data-a]");
+        if (!menu.contains(e.target) && b !== anchor) closeMenu();
+        if (b) {
+          if (document.body.classList.contains("drawer")) setDrawer(false);
+          if (fly.contains(b)) closeFly();
+          const action = b.dataset.a;
+          if (e.pointerType === "touch" && b === listLink() && rail.classList.contains("fold")) return showFly(true);
+          run(b);
+          if (!b.isConnected && !dialog.open && menu.hidden && document.activeElement === document.body) {
+            const item = host.querySelector('[data-a="' + action + '"]');
+            if (item) item.focus({ preventScroll: true });
+          }
+          return;
+        }
+        const link = e.target.closest("[data-go]");
+        if (link) to(link.dataset.go);
+      });
+      document.addEventListener("input", (e) => {
+        if (e.target.id === "q") {
+          if (editingFilter) {
+            choices();
+            return;
+          }
+          endFilter();
+          query = e.target.value;
+          num = 0;
+          results();
+        }
+      });
+      document.addEventListener("change", (e) => {
+        const field = e.target;
+        if (!edit || !host.contains(field) || !(field.name in edit)) return;
+        edit[field.name] = field.type === "checkbox" ? field.checked : field.value;
+        field.removeAttribute("aria-invalid");
+        $("#error").hidden = true;
+        failed = false;
+        bar();
+        if (drafting()) summaryText();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (saving) return;
+        if (dialog.open) {
+          if (e.target.id === "global" && e.key === "Enter") $("#hits button")?.click();
+          return;
+        }
+        if (filterKey(e)) {
+          e.preventDefault();
+          return;
+        }
+        if (optionsPanel.contains(e.target)) {
+          const input = $("#option-search input"),
+            results = $$("#option-results button");
+          if (e.key === "Escape" && input.value) {
+            e.preventDefault();
+            input.value = "";
+            filterSettings();
+            input.focus();
+            return;
+          }
+          if (e.key === "Enter" && e.target === input) return results[0]?.click();
+          if (results.length && ["ArrowDown", "ArrowUp"].includes(e.key)) {
+            e.preventDefault();
+            const pos = results.indexOf(e.target) + (e.key === "ArrowDown" ? 1 : -1);
+            (results[pos] || input).focus();
+            return;
+          }
+        }
+        if (e.key === "ArrowRight" && e.target === listLink() && rail.classList.contains("fold")) {
+          e.preventDefault();
+          return showFly(true);
+        }
+        if (!fly.hidden && ["ArrowLeft", "Escape"].includes(e.key)) return closeFly(true);
+        if (e.key === "Escape" && document.body.classList.contains("drawer")) return setDrawer(false);
+        if (e.key === "Escape") {
+          hideTip();
+          if (!menu.hidden) closeMenu(true);
+          else if (e.target.id === "q" && query) $('[data-a="clear"]').click();
+
+          return;
+        }
+        if (!menu.hidden && ["ArrowDown", "ArrowUp"].includes(e.key)) {
+          e.preventDefault();
+          const choices = $$("#menu button");
+          choices[
+            (choices.indexOf(document.activeElement) + (e.key === "ArrowDown" ? 1 : -1) + choices.length) %
+              choices.length
+          ].focus();
+        }
+        if (!document.body.classList.contains("embed") && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          search();
+        }
+        if (
+          !document.body.classList.contains("embed") &&
+          (e.metaKey || e.ctrlKey) &&
+          e.key.toLowerCase() === "s" &&
+          dirty()
+        ) {
+          e.preventDefault();
+          save();
+        }
+      });
+      document.addEventListener("focusin", (e) => {
+        if (!e.target.closest("#q,#criteria,#chips")) endFilter();
+        if (!menu.hidden && !menu.contains(e.target) && e.target !== anchor) closeMenu();
+        if (!fly.contains(e.target) && e.target !== listLink()) closeFly();
+        hideTip();
+        if (e.target.matches("button:focus-visible")) showTip(e.target);
+      });
+      let tipTimer;
+      function hideTip() {
+        clearTimeout(tipTimer);
+        $("#tip").hidden = true;
+      }
+      document.addEventListener("pointerover", (e) => {
+        const b = e.target.closest("button");
+        if (!b || b.contains(e.relatedTarget) || e.pointerType === "touch" || dialog.open || !menu.hidden) return;
+        showTip(b);
+      });
+      function showTip(b) {
+        if (!fly.hidden || !menu.hidden || dialog.open) return;
+        const label = b.dataset.tip || (rail.classList.contains("fold") && b.dataset.nav);
+        if (!label) return;
+        tipTimer = setTimeout(() => {
+          const tip = $("#tip"),
+            r = b.getBoundingClientRect();
+          tip.textContent = label;
+          tip.hidden = false;
+          tip.style.left =
+            Math.max(5, Math.min(innerWidth - tip.offsetWidth - 5, r.left + (r.width - tip.offsetWidth) / 2)) + "px";
+          tip.style.top = (r.bottom + 36 > innerHeight ? r.top - 34 : r.bottom + 5) + "px";
+        }, 480);
+      }
+      document.addEventListener("pointerout", (e) => {
+        if (!e.target.closest("button")?.contains(e.relatedTarget)) hideTip();
+      });
+      main.onscroll = () => {
+        hideTip();
+        closeMenu();
+      };
+      window.onresize = () => {
+        hideTip();
+        endFilter();
+        closeMenu();
+        closeFly();
+      };
+      nav();
+      render();
+      const enableMotion = () => document.body.classList.add("ready");
+      document.addEventListener("click", enableMotion, { once: true, capture: true });
+      document.addEventListener("keydown", enableMotion, { once: true, capture: true });
+      document.addEventListener("pointerdown", enableMotion, { once: true, capture: true });
+    </script>
+  </body>
+</html>

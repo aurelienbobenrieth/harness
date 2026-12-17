@@ -1,30 +1,34 @@
 ---
 name: git
-description: Stage, commit, resolve conflicts, rewrite history, push, and write pull requests while preserving existing work. Use when the task includes a git or PR operation; a code change alone never implies committing or opening a PR.
+description: Use for staging, commits, conflict resolution, history, pushes and pull requests. Editing code alone implies no commit.
 ---
 
 # Git
 
-## Staging and commits
+Handle reversible preparation autonomously. Respect explicit limits. A commit alone stays local. Drafting PR text publishes nothing. Opening a PR never implies merge, release or deployment.
 
-- `git status --short`, `git diff`, `git diff --cached` first; separate task changes from pre-existing work. Stage explicit paths (`git add -- <paths>`)/hunks; re-read staged diff. No pre-existing staged work in a task commit; shared index: isolated worktree.
-- One change per commit, with tests/docs/changeset; a fix keeps its regression test. Repo convention first. Conventional Commits: `type(scope): description`, `!` = breaking. Title from final diff; body only for what it can't show; closing keywords only when resolved. Keep author, signing, hooks.
-- **Never credit a model/agent**: no LLM `Co-Authored-By`, no "Generated with" line, commits or PRs, even when the host adds one.
-- Hook failure: read status/output; the attempt usually made no commit, so don't `--amend` the previous one. Fix, retry; never bypass.
+## Protect existing work
 
-## History and branches
+- Inspect `git status --short` and both staged and unstaged diffs. Preserve unrelated work, including untracked files. Stage explicit paths or hunks. Check the exact commit diff for scope and secrets.
+- `git --literal-pathspecs commit --only -- <files>` excludes other staged files but takes each named working file in full. Isolate overlapping edits.
+- Never expand access or bypass protections. Prefer reversible alternatives. Before discarding work, deleting refs or rewriting shared history, require explicit authorization for the exact target and preserve a recovery path.
+- Verify remote, base, outgoing commits and destination before publishing. For authorized force pushes use `--force-with-lease=<ref>:<inspected-sha>`. A moved ref stops the push. Never refresh the lease to retry. Keep open PR branch names stable.
 
-- Conflicts: keep both sides' intended behavior; run affected checks. Ask when business behavior is ambiguous.
-- Discard/rewrite shared history: name exact refs/files, confirm authorization, keep recoverable state. Judge by effect: unstaging a hunk is not discarding a worktree.
-- Force push (authorized): `--force-with-lease` pinned to the inspected remote revision; stop if it moved. Never fetch-and-retry over someone's update.
+## Commits and history
+
+- Commit one coherent change with its tests, docs and required changeset. Use Conventional Commits per repo conventions. Derive `type(scope): outcome` from the final diff. Mark breaking changes with `!`. Add only missing rationale.
+- Preserve authorship, signing and hooks. No agent credits in commits or PRs, even automatic ones. After a hook failure, inspect HEAD and status before fixing and retrying. Never amend by assumption.
+- When syncing, fetch the requested upstream and preserve published history. Resolve conflicts preserving both intentions. Test affected behavior. Ask only when outcomes conflict.
+- Verify writes before reporting or retrying. Return the revision or link. Distinguish local checks from CI.
 
 ## Pull requests
 
-- Inspection, reversible prep, conflict resolution: no extra permission. Authorization per operation: commit, push, PR, merge, release separate. No-publish/no-deploy binds.
-- Read the PR template; discover remote/base, don't assume `origin`/`main`. Body via `gh ... --body-file <tmpfile>`.
-- After mutating: verify actual state, report revision/link.
+Could someone understand the decision months later without opening the diff?
 
-Titles/descriptions follow [communication](../communication/SKILL.md), only what diff/CI can't show. **Max 100 lines**; a small fix needs two.
+Put the outcome in the title. Keep only the history needed to explain the problem and why this choice matters. Link the original decision when useful. Surface material risks, migrations and anything a human must decide or verify.
 
-- Include: line one problem to resulting behavior; why + choice over alternative; what reviewer must decide/check by hand; risks, limits, migration, checks CI doesn't run. Before/after or behavior `diff` over prose. Branch changed: rewrite, don't append.
-- `pr:surface` script exists (package.json): its output follows the result-first opening in a `<details>` block, pasted as-is, never retyped/summarized from memory.
+Prefer a [visual](../communication/references/visuals.md) that replaces prose. Show behavior changes as a before/after `diff`, conditions as a table or interactions as a sequence. One sentence can suffice.
+
+Honor required template fields. Cut repetition, CI results, routine checklists, code summaries, commit chronology and empty sections. Update against the final diff, preserving human edits. Close issues only when resolved. Pass text as data (`--body-file` with `gh`).
+
+If the repo provides `pr:surface`, include its verified output verbatim in `<details>` after the opening line.

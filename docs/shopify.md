@@ -1,17 +1,21 @@
 # Shopify quality tooling
 
+Designing a merchant workflow? The [Shopify Admin catalogue](shopify-admin/README.md) maps merchant intent to observed interactions, layouts and public components. The requirements below govern review.
+
 **Every App Store and Built for Shopify (BFS) requirement in the reviewed sources maps to an executable check or a named evidence protocol.**
 
 ```text
- App Store requirements     ████████████████████  174 / 174  mapped
+ App Store requirements     ████████████████████  175 / 175  mapped
  BFS requirements           ████████████████████   77 / 77   mapped
- App Home component pages   ████████████████████   50 / 50   tracked  (Polaris 1.1)
+ App Home component pages                           50       tracked  (Polaris 2.0)
  + selected design, security, performance, Flow, Events, and listing guidance
 ```
 
-**Polaris 2.0 is a restyle, not an API change.** It brings the refreshed admin's color, type, spacing, and icons; on 2026-09-24 the `@shopify/polaris-types` 2.0.0-rc.0 manifest listed the same components, attributes, events, and slots as 1.1. Adoption is explicit: switch the script to `polaris-2.0-rc.js` to test, then `polaris-2.js` once stable, with matching types (`polaris-cdn-track` enforces the pair and warns on RC channels). Shopify reports BFS apps must adopt the new design by 2027-05-01 ([announcement](https://community.shopify.dev/t/polaris-2-0-release-candidate/37957); not yet in the BFS requirements page). Fixed or sticky bottom UI uses `--shopify-safe-area-inset-bottom`. Known RC issue: the contextual save bar renders behind an open `s-app-window`.
+**Polaris 2.x** uses [`polaris-2.js` for stable releases](https://shopify.dev/docs/api/app-home/latest/web-components/versioning). Match the installed types to the runtime. `polaris-cdn-track` checks major versions and flags RC channels. Review the [2.1 RC changes and interaction tests](shopify-admin/polaris-2-1.md) before relying on newer components.
 
-[Source ledger](../policy/shopify-requirements.json): URLs, review dates, hashes, applicability, limits. Review began 2026-09-05; sources added later carry their own date.
+The [2.0 announcement](https://community.shopify.dev/t/polaris-2-0-release-candidate/37957) gave BFS apps until 2027-05-01 to adopt the redesign. On 2026-09-24 the 2.0.0-rc.0 types matched the 1.1 public component surface. That RC had a save bar layering issue with an open `s-app-window`. Retest on the target version. Fixed or sticky bottom UI uses `--shopify-safe-area-inset-bottom`.
+
+The [source ledger](../policy/shopify-requirements.json) records URLs, review dates, hashes, applicability and limits. The 2026-12-17 review adds [App Store 3.1.2](https://shopify.dev/docs/apps/launch/shopify-app-store/app-store-requirements#use-expiring-offline-access-tokens) on expiring offline access tokens.
 
 > [!WARNING]
 > **Nothing here grants App Store approval or BFS status**: not the ledger, complete inventories, or green tests. Shopify's review and deployment systems decide.
@@ -31,6 +35,7 @@
 | native HTML accessibility                                                              | [App Home Oxlint recipe](../examples/shopify/app-home.oxlintrc.json)            | `jsx-a11y` on native elements               |
 | copy, recovery, destructive actions, onboarding, navigation, checkout UX, Flow actions | [15 agentlint reviews](../packages/agentlint-plugin-shopify-app/README.md) 🔒   | review work found, not a verdict            |
 | manifests, API versions, Polaris CDN pin, Flow templates, Preact migration, bundles    | [14 conformance checks](../packages/conformance-shopify-app/README.md)          | local inputs meet their contract            |
+| merchant workflows in App Home or standalone Admin-style tools                         | [Shopify UI](../skills/shopify-ui/SKILL.md) and its browser checks              | surface, interactions and visible state     |
 | admin-native UI patterns and their measured values                                     | [shopify-pattern skill](../skills/shopify-pattern/SKILL.md) + its catalog check | components attach to catalogued patterns    |
 | iframe protection, webhook rejection                                                   | conformance HTTP helpers                                                        | supplied handler passes tested scenarios    |
 | admin, carrier, fulfillment, storefront performance                                    | conformance performance evaluators                                              | supplied measurements meet thresholds       |
@@ -87,31 +92,20 @@ Oxlint + conformance: public-registry consumer validation. Agentlint: packed-con
 
 </details>
 
-## The planner prints pending work, never approval
+## Audit or fix and recheck
 
-Harness repo only, after dependency setup; the skill installs nothing into apps.
+[Shopify review](../skills/shopify-review/SKILL.md) defaults to a read-only audit. When asked to fix defects, it captures the failure, corrects the cause and checks the final revision. For full reviews, [reconcile evidence](../skills/shopify-review/references/coverage.md) with the inventory. The installed skill runs the planner with Node alone.
 
 ```sh
-pnpm shopify:plan examples/shopify/review-profile.json   # print the review plan
-pnpm build                                               # shopify:check imports built exports
-pnpm shopify:check                                       # one disposition per requirement
-pnpm test:shopify-policy                                 # planner + policy unit tests
-pnpm shopify:sources                                     # network drift check
+pnpm shopify:plan examples/shopify/review-profile.json
+pnpm shopify:plan examples/shopify/review-profile.json evidence.json
+pnpm build
+pnpm shopify:check
+pnpm test:shopify-policy
+pnpm shopify:sources
 ```
 
-```mermaid
-flowchart LR
-  P["review-profile.json"] --> C["pnpm shopify:plan"]
-  C --> J["JSON, status unreviewed"]
-  J --> E[attach app evidence]
-  E --> R[actual review process]
-```
-
-Output: pending items, official links, evidence instructions, partial tooling boundaries. **It runs no checks.** Adapt the [example profile](../examples/shopify/review-profile.json):
-
-- `programs`: App Store and/or BFS. **BFS always includes App Store prerequisites.**
-- `categories`: per program. Omitted → all until triaged; `[]` → general requirements only.
-- `surfaces`: optional; narrows supporting guidance, never numbered requirements.
+Adapt the [example profile](../examples/shopify/review-profile.json) to the app. The planner identifies pending work. With evidence it reports omissions, open items, failures, verified fixes and exclusions, keeping guidance separate. It cannot run app checks or judge proof quality.
 
 ## A drift check keeps the ledger honest
 

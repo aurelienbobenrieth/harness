@@ -19,18 +19,41 @@ Discovery never authorizes an action: commits, pushes, and publishing still need
 
 ## The set
 
-| Skill                                                 | Use when                                                                                                               | Pairs with     |
-| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------- |
-| [communication](../skills/communication/SKILL.md)     | always on through `AGENTS.md`; the skill itself loads for READMEs, ADRs/PDRs, PR text                                  | all            |
-| [economy](../skills/economy/SKILL.md)                 | always on through `AGENTS.md` (reading, output, scoped checks); the skill loads to delegate, fan out, or run long work | none           |
-| [align](../skills/align/SKILL.md)                     | several open decisions, ambiguous domain terms, spec contradicts code, feature crossing contexts                       | none           |
-| [build](../skills/build/SKILL.md)                     | writing or changing code and tests: least code, tests read as stories                                                  | none           |
-| [code-review](../skills/code-review/SKILL.md)         | reviewing a change for what gates miss, and drift from the request                                                     | none           |
-| [git](../skills/git/SKILL.md)                         | commits, history, PRs (short descriptions, no model credits)                                                           | communication  |
-| [retrospect](../skills/retrospect/SKILL.md)           | a correction repeats: route it to type, rule, check, test, script, or skill                                            | none           |
-| [install-harness](../skills/install-harness/SKILL.md) | adding Harness packages and skills to a project                                                                        | none           |
-| [shopify-review](../skills/shopify-review/SKILL.md)   | Shopify app readiness ([Shopify guide](shopify.md))                                                                    | code-review    |
-| [shopify-pattern](../skills/shopify-pattern/SKILL.md) | building, comparing or scoring embedded app UI against the admin's measured patterns                                   | shopify-review |
+| Skill                                                 | Use for                                            |
+| ----------------------------------------------------- | -------------------------------------------------- |
+| [communication](../skills/communication/SKILL.md)     | README, ADR/PDR, PR text, reference doc            |
+| [economy](../skills/economy/SKILL.md)                 | delegation, parallel or long-running work          |
+| [align](../skills/align/SKILL.md)                     | open requirements, domain terms, fact ownership    |
+| [build](../skills/build/SKILL.md)                     | feature, fix, refactor, test design or suite audit |
+| [git](../skills/git/SKILL.md)                         | commit, history, push or PR                        |
+| [code-review](../skills/code-review/SKILL.md)         | review a change                                    |
+| [retrospect](../skills/retrospect/SKILL.md)           | requested retro, recurring rework or T3 triage     |
+| [install-harness](../skills/install-harness/SKILL.md) | add Harness to a project                           |
+| [shopify-ui](../skills/shopify-ui/SKILL.md)           | merchant workflows or Admin-style internal UI      |
+| [shopify-pattern](../skills/shopify-pattern/SKILL.md) | measure, compare or score embedded Shopify UI      |
+| [shopify-review](../skills/shopify-review/SKILL.md)   | Shopify readiness, scoped audit or remediation     |
+
+## Shopify Admin UI
+
+Route merchant workflows to [shopify-ui](../skills/shopify-ui/SKILL.md) even when the request only states a business goal. Shopify app prototypes start with [running App Home components](shopify-admin/examples/app-home.html). Reserve the [scoped CSS kit](../skills/shopify-ui/assets/README.md) for standalone tools and isolated gaps. [Verify the running result](../skills/shopify-ui/verification.md) against the reference and the merchant's task.
+
+From the skill folder, run `node scripts/catalogue.mjs` for the whole [intent index](shopify-admin/README.md) or append families such as `index draft`. Every run checks the entire tree. The installed skill reads `references/`. Harness reads `docs/shopify-admin/` directly.
+
+| Result                             | Action                                                                                     |
+| ---------------------------------- | ------------------------------------------------------------------------------------------ |
+| Exit 0                             | Read only relevant sections. Warnings about age or version still require a targeted check. |
+| Exit 1                             | Fix the invocation or restore the reviewed copy before using local evidence.               |
+| Exit 2 with `--candidate <folder>` | Keep the current copy. Review the proposed changes or recover missing files.               |
+
+No automatic updater runs. Fingerprints detect changes relative to a trusted revision. They cannot establish accuracy or authenticity. Review observations and runtime versions before updating [the manifest](../skills/shopify-ui/catalogue.json). Use [fingerprint](../skills/shopify-ui/scripts/catalogue.mjs) on the catalogue for `files` and the kit directory for `assets`. Run `pnpm test:skills` and repeat the rendered checks when either changes. The 90-day reminder is a local heuristic.
+
+For exact comparisons of embedded components, [shopify-pattern](../skills/shopify-pattern/SKILL.md) uses measurement sheets less than 30 days old. These sheets describe individual states. Workflow observations guide page composition. Use [shopify-review](shopify.md) for readiness and remediation.
+
+## Retrospectives
+
+Ask for `$retrospect` to review a conversation on demand. A useful answer shows the missed signal, the cost and one change that would have prevented it.
+
+The optional [T3 automation](../skills/retrospect/references/t3.md) checks newly settled conversations for an unresolved decision worth bringing back to the user. Installing the skill alone starts no background work.
 
 ## Validation covers files, not behavior
 
@@ -40,6 +63,6 @@ pnpm quality:check  # AGENTS.md communication and economy blocks match their cor
 pnpm test:skills    # those behaviors on isolated fixtures
 ```
 
-Neither scores the writing or proves routing picks the right skill. Sources behind the skills: [CREDITS](../CREDITS.md).
+These checks detect missing routes and broken links. They cannot establish that the agent selects the right skill. Sources behind the skills: [CREDITS](../CREDITS.md).
 
 The always-on communication block carries its policy directly in `AGENTS.md`. It needs no skill load for ordinary replies. The communication skill adds guidance only for long documents. Its word targets apply to explanations, never code, tests, names, validation, or design.

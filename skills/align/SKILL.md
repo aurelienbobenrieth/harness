@@ -1,31 +1,24 @@
 ---
 name: align
-description: Settle open requirements, domain language and fact ownership before building, by resolving decisions in dependency order and recording shared terms. Use when a request leaves several interdependent decisions open, a domain term is ambiguous or conflicts with the glossary, stated behavior contradicts the code, or the user asks to be questioned on a plan; also before building a feature that needs a fact another context owns, or adds a stored fact or a contract another module depends on. Not for a change inside one feature (see build) or a single missing answer (ask it inline).
+description: Help the user decide what to build, clarify an unclear outcome before proposing a solution, and refine domain language. Use for cross-context facts, linked decisions, competing meanings, conflicts with observed behavior or requests to think through an idea. Ask a single straightforward question inline. For a clear task, proceed with build.
 ---
 
 # Align
 
-- Nothing built on a silent assumption. The user answers only what only they can.
-- Map decisions as a tree; ask one only after its dependencies settle. Facts (code, docs, config, history): look up yourself; ask only decisions/preferences.
-- Settled decisions and existing authorization are inputs, slow layers included. Reopen only on new evidence that changes the outcome; show it and its consequence.
-- Small batches: recommendation + consequence per option. One-word accept-all, except slow layers.
-- Stated behavior contradicts code: show both, ask which is intended.
-- Done: every branch decided or deferred; one summary table; hand off to implementation.
+Help the user understand the domain and choose the smallest change worth making.
 
-## Slow layers: user states first
+## Find the decision
 
-Slow = costly to reverse: stored data shape, contract another module/app depends on, external side effect (email, payment, third-party write), new module dependency.
+- Check relevant code, tests, configuration and domain docs. Reuse earlier decisions. If the task is clear and authorized, proceed without another approval, even for a public contract.
+- Separate the desired outcome from the proposed implementation. If the outcome is unclear, ask **what someone should see or be able to do** in one concrete situation. Continue independent work. Wait for the answer before proposing a solution, including any fields or data shapes. Never require a written hypothesis or technical design.
+- Ask only what changes the next step. Start with the question that unlocks the rest. If the request contradicts observed behavior, show the discrepancy and ask which behavior should prevail. Handle reversible implementation details yourself.
 
-1. User's hypothesis first (need, end-user view, data; 5 lines, their words). Yours only after.
-2. Challenge with facts: missed cases, code contradictions, duplicates. Then recommendation as a delta on it; record hypothesis + delta with the decision.
+## Shape the change
 
-## Model
+- Once the goal is clear, recommend the simplest way to achieve it. Look for an existing capability, a smaller change or a reason to do nothing. Challenge unnecessary work with evidence. Say what can wait. Respect a settled choice unless new evidence changes its consequences.
+- When a word has competing meanings, distinguish them using verified facts. If their relationship is unknown, ask how they differ. Never invent business rules to illustrate a distinction. Propose precise names in the team's language. Keep meanings local to their contexts. Preserve clear requirements when resolving a naming conflict.
+- For a fact crossing contexts, identify its owner and the narrow answer or event it publishes. Add a missing public read to the plan. Avoid reaching into another context’s state or ports. Read on demand. Keep an event-fed copy only when the fact guards a command the consumer owns.
+- Before a costly commitment such as a public contract, stored data or external effect, resolve consequential uncertainty. Explain the trade-off through a concrete consequence so the user can reason about the system later.
+- When the next useful change is clear, carry agreed behavior, constraints and deferrals into [build](../build/SKILL.md) if implementation is authorized.
 
-- Each fact has one owning context. Another context reads it through what the owner publishes (a narrow answer such as rights for a store, or an event), never through its aggregate's state or its ports; a missing published read is part of the plan, not a reason to read the state.
-- Read on demand by default. Keep a local copy fed by an event only when the owner's fact guards one of the consumer's own commands.
-- A fact that crosses a context gets a row in the summary table: fact, owner, how it is read.
-
-## Language
-
-- Term used two ways/clashing with the glossary: name it, propose one meaning, use it in talk, code, tests.
-- Glossary: existing domain doc; if none, create `docs/glossary.md` once a term settles (one line per term: meaning, and what it is not). Decision record only when hard to reverse, surprising to a newcomer, and traded real alternatives; else the commit message suffices.
+Use settled terms in discussion, code and tests. Record agreed terms and their distinctions in the existing domain doc or start `docs/glossary.md` at the first settled term. Record a decision separately only when it is costly to reverse, surprising and involved real alternatives.

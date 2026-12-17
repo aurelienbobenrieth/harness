@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Compare Admin surfaces</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        height: 100dvh;
+        color: #222;
+        font: 13px/1.35 system-ui;
+      }
+      header,
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        padding: 10px 16px;
+      }
+      h1 {
+        font-size: 14px;
+        margin: 0 12px 0 0;
+        font-weight: 650;
+      }
+      button,
+      select,
+      .file {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid #d6d6d6;
+        padding: 0 10px;
+        border-radius: 10px;
+        background: white;
+        font: inherit;
+        color: inherit;
+        height: 32px;
+        cursor: pointer;
+      }
+      .file {
+        background: #181818;
+        color: white;
+        border: 0;
+      }
+      .file:focus-within {
+        outline: 2px solid #005bd3;
+        outline-offset: 2px;
+      }
+      .file input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+      }
+      fieldset {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+      header label {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      button:disabled,
+      fieldset:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      input[type="range"] {
+        width: 105px;
+        accent-color: #212121;
+      }
+      main {
+        overflow: auto;
+        background: #e8e8ea;
+        display: grid;
+        justify-items: safe center;
+        align-items: safe center;
+        padding: 12px;
+      }
+      #mat {
+        overflow: hidden;
+        box-shadow: 0 1px 5px #0001;
+      }
+      #surface {
+        position: relative;
+        transform-origin: top left;
+        isolation: isolate;
+        background: white;
+        overflow: hidden;
+      }
+      iframe,
+      img,
+      #divider {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+      img,
+      #divider {
+        pointer-events: none;
+      }
+      #divider {
+        width: 1px;
+        box-shadow: 0 0 0 1px #fff9;
+        background: #005bd3;
+      }
+      output {
+        font-variant-numeric: tabular-nums;
+      }
+      footer {
+        justify-content: space-between;
+        color: #525252;
+      }
+      #notice[data-error] {
+        color: #8e1f0b;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Compare</h1>
+      <select id="page" aria-label="Example">
+        <option value="products.html">Products</option>
+        <option value="draft.html">Create order</option>
+        <option value="terms.html">Mandats SEPA</option>
+      </select>
+      <select id="size" aria-label="Viewport">
+        <option>1280 × 800</option>
+        <option>1440 × 900</option>
+        <option>820 × 1180</option>
+        <option>768 × 860</option>
+        <option>767 × 860</option>
+        <option>390 × 844</option>
+      </select>
+      <label><input type="checkbox" id="embedded" />Embedded</label>
+      <label title="Request the typeface used in Shopify Admin"
+        ><input type="checkbox" id="font" checked />ShopifyInter</label
+      >
+      <label><input type="checkbox" checked id="fit" />Fit</label>
+      <label class="file">Load reference<input type="file" id="file" accept="image/png,image/jpeg,image/webp" /></label>
+      <fieldset disabled id="controls">
+        <select id="mode" aria-label="Comparison">
+          <option>Split</option>
+          <option>Overlay</option>
+          <option>Difference</option>
+        </select>
+        <input type="range" min="0" max="100" value="50" id="amount" aria-label="Reference share" />
+      </fieldset>
+      <button id="clear" disabled>Remove</button>
+    </header>
+    <main>
+      <div id="mat">
+        <div id="surface">
+          <iframe title="Interactive example"></iframe>
+          <img alt="" hidden />
+          <div id="divider" hidden></div>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <span id="notice" role="status"
+        >Use a full viewport capture without browser controls. The reference stays in this tab.</span
+      ><output id="typeface"></output><output id="scale"></output>
+    </footer>
+    <script>
+      const find = (s) => document.querySelector(s);
+      const frame = find("iframe"),
+        view = find("main"),
+        mat = find("#mat"),
+        surface = find("#surface"),
+        reference = find("img"),
+        line = find("#divider");
+      const size = find("#size"),
+        fit = find("#fit"),
+        notice = find("#notice"),
+        file = find("#file"),
+        mode = find("#mode"),
+        amount = find("#amount"),
+        remove = find("#clear");
+      const hint = notice.textContent;
+      let url;
+      function paint() {
+        const [width, height] = size.value.split(" × ").map(Number);
+        const scale = fit.checked
+          ? Math.max(0.01, Math.min(1, (view.clientWidth - 24) / width, (view.clientHeight - 24) / height))
+          : 1;
+        mat.style.width = width * scale + "px";
+        mat.style.height = height * scale + "px";
+        surface.style.width = width + "px";
+        surface.style.height = height + "px";
+        surface.style.transform = "scale(" + scale + ")";
+        find("#scale").textContent = size.value + " CSS px · " + Math.round(scale * 100) + "%";
+        const ready = !!url && reference.complete && reference.naturalWidth > 0;
+        const mismatched = ready && Math.abs((reference.naturalHeight * width) / reference.naturalWidth - height) > 1;
+        notice.toggleAttribute("data-error", mismatched);
+        notice.textContent = !ready
+          ? hint
+          : mismatched
+            ? "Aspect ratio mismatch. Select the matching viewport or use a full capture."
+            : reference.naturalWidth + " × " + reference.naturalHeight + " px · Interact through the reference.";
+        reference.hidden = find("#controls").disabled = !ready || mismatched;
+        remove.disabled = !url;
+        line.hidden = reference.hidden || mode.value !== "Split" || amount.value === "0" || amount.value === "100";
+        line.style.left = amount.value + "%";
+        reference.style.clipPath = mode.value === "Split" ? "inset(0 " + (100 - amount.value) + "% 0 0)" : "none";
+        reference.style.mixBlendMode = mode.value === "Difference" ? "difference" : "normal";
+        reference.style.opacity = mode.value === "Overlay" ? amount.value / 100 : 1;
+        amount.disabled = mode.value === "Difference";
+      }
+      function clear() {
+        reference.removeAttribute("src");
+        if (url) URL.revokeObjectURL(url);
+        url = undefined;
+        file.value = "";
+        paint();
+      }
+      file.onchange = () => {
+        const image = file.files[0];
+        if (!image) return;
+        clear();
+        if (!["image/png", "image/jpeg", "image/webp"].includes(image.type)) {
+          notice.textContent = "Use a PNG, JPEG or WebP capture.";
+          return;
+        }
+        url = URL.createObjectURL(image);
+        reference.src = url;
+        paint();
+      };
+      reference.onload = paint;
+      reference.onerror = () => {
+        clear();
+        notice.textContent = "Could not read the capture.";
+      };
+      remove.onclick = clear;
+      window.addEventListener("message", (event) => {
+        if (event.source !== frame.contentWindow || event.data?.type !== "admin:typeface") return;
+        find("#typeface").textContent = event.data.loaded ? "ShopifyInter loaded" : "Local fallback";
+      });
+      find("#page").onchange =
+        find("#embedded").onchange =
+        find("#font").onchange =
+          () => {
+            find("#typeface").textContent = "Checking typeface…";
+            const query = [find("#embedded").checked && "embedded", !find("#font").checked && "font=local"]
+              .filter(Boolean)
+              .join("&");
+            frame.src = find("#page").value + (query && "?" + query);
+          };
+      find("#page").onchange();
+      for (const input of [fit, size, mode, amount]) input.oninput = paint;
+      new ResizeObserver(paint).observe(view);
+      paint();
+    </script>
+  </body>
+</html>

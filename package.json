@@ -27,7 +27,7 @@
     "test:compatibility": "node scripts/test-compatibility.mjs",
     "test:compatibility-policy": "node --test scripts/compatibility.test.mjs",
     "skills:check": "node scripts/check-skills.mjs",
-    "test:skills": "node --test scripts/skills.test.mjs",
+    "test:skills": "node --test scripts/skills.test.mjs scripts/retrospect.test.mjs scripts/shopify-ui.test.mjs",
     "test:consumer-results": "node --test scripts/consumer-results.test.mjs",
     "test:check-plan": "node --test scripts/check-plan.test.mjs",
     "shopify:check": "node scripts/check-shopify.mjs",
