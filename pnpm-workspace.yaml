@@ -26,4 +26,4 @@ overrides:
   oxfmt: 0.78.0
   oxlint-tsgolint: 7.0.2006
   qs: 6.17.1
-  "@stryker-mutator/core>minimatch": 11.0.4
+  "@stryker-mutator/core>minimatch": 11.0.13
