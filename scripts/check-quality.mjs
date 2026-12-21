@@ -7,9 +7,8 @@ const enforcedChecks = new Set(["duplication-budget", "instruction-blocks", "und
 const report = await runCoreConformanceReport({
   root: process.cwd(),
   skipChecks: ["dependency-overlap", "closed-design-system-probe", "tsconfig-strictness"],
-  // The always-on communication and economy rules are written once in their skills and carried by AGENTS.md.
   instructionBlocks: {
-    blocks: { communication: "skills/communication/core.md", economy: "skills/economy/core.md" },
+    blocks: { communication: "skills/communication/core.md" },
   },
   duplication: {
     requireTool: true,

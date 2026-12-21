@@ -5,15 +5,15 @@
 ## How a skill gets used at the right moment
 
 ```text
-session start ─▶ AGENTS.md: communication + economy rules + task → skill map ─▶ agent loads the matching skill before acting
-                                                                   └▶ fallback: host matches the skill's description
+session start ─▶ AGENTS.md: communication rules + task → skill map ─▶ agent loads the matching skill before acting
+                                                         └▶ fallback: host matches the skill's description
 ```
 
-| Layer                                       | What it does                                                                                                                                                                            |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Bootstrap** (`AGENTS.md`, or `CLAUDE.md`) | carries `communication/core.md` and `economy/core.md` between markers, plus a task → skill map. `install-harness` writes both into consumer repos; `instruction-blocks` fails on drift. |
-| **Description**                             | `<what it does>. Use when <triggers>. Not for <neighbor> (see <skill>).` The host auto-selects on it.                                                                                   |
-| **Manual**                                  | every skill is also a command: `/git` in Claude Code, `$git` in Codex. No skill is manual-only.                                                                                         |
+| Layer                                       | What it does                                                                                                                                                                     |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Bootstrap** (`AGENTS.md`, or `CLAUDE.md`) | `install-harness` adds routes for installed skills. When communication is installed, it also copies `communication/core.md` between markers. `instruction-blocks` detects drift. |
+| **Description**                             | `<what it does>. Use when <triggers>. Not for <neighbor> (see <skill>).` The host auto-selects on it.                                                                            |
+| **Manual**                                  | every skill is also a command: `/git` in Claude Code, `$git` in Codex. No skill is manual-only.                                                                                  |
 
 Discovery never authorizes an action: commits, pushes, and publishing still need the task's authorization.
 
@@ -22,7 +22,6 @@ Discovery never authorizes an action: commits, pushes, and publishing still need
 | Skill                                                 | Use for                                            |
 | ----------------------------------------------------- | -------------------------------------------------- |
 | [communication](../skills/communication/SKILL.md)     | README, ADR/PDR, PR text, reference doc            |
-| [economy](../skills/economy/SKILL.md)                 | delegation, parallel or long-running work          |
 | [align](../skills/align/SKILL.md)                     | open requirements, domain terms, fact ownership    |
 | [totb](../skills/totb/SKILL.md) _Experimental_        | original ideas, naming, creative alternatives      |
 | [build](../skills/build/SKILL.md)                     | feature, fix, refactor, test design or suite audit |
@@ -60,7 +59,7 @@ The optional [T3 automation](../skills/retrospect/references/t3.md) checks newly
 
 ```sh
 pnpm skills:check   # frontmatter, body ≤ 450 words, no em dashes, local links, invocation metadata
-pnpm quality:check  # AGENTS.md communication and economy blocks match their core.md
+pnpm quality:check  # AGENTS.md communication block matches skills/communication/core.md
 pnpm test:skills    # those behaviors on isolated fixtures
 ```
 
