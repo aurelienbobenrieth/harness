@@ -1,5 +1,11 @@
 # @aurelienbbn/oxlint-plugin-shopify-app
 
+## 0.2.5
+
+### Patch Changes
+
+- [#129](https://github.com/aurelienbobenrieth/harness/pull/129) [`dc7e20d`](https://github.com/aurelienbobenrieth/harness/commit/dc7e20d2874c6566fd16718fe4a538bce80856db) Thanks [@aurelienbobenrieth](https://github.com/aurelienbobenrieth)! - Update runtime dependencies to `@oxlint/plugins` 1.97.0, `oxc-parser` 0.162.0 and `postcss` 8.5.35.
+
 ## 0.2.4
 
 ### Patch Changes
