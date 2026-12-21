@@ -15,6 +15,9 @@ export type ParentNode = ESTree.Node & {
   readonly parent?: ParentNode | null;
 };
 
+/** A keyed object literal property, including concise methods. */
+export type ObjectMember = ESTree.ObjectProperty | ESTree.ObjectMethodProperty;
+
 /** Any function form that has a body: declaration, expression, or arrow. */
 export type FunctionNode = ParentNode & {
   readonly type: "ArrowFunctionExpression" | "FunctionDeclaration" | "FunctionExpression";

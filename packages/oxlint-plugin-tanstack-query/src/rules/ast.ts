@@ -2,6 +2,7 @@ import {
   binding,
   type FunctionNode,
   isFunctionNode,
+  type ObjectMember,
   unwrapExpressionKeepingChain,
   walk,
 } from "@aurelienbbn/oxlint-kit/ast";
@@ -36,7 +37,7 @@ export function propertyName(property: ESTree.Node): string | undefined {
   return undefined;
 }
 
-export function findProperty(object: ESTree.ObjectExpression, name: string): ESTree.ObjectProperty | undefined {
+export function findProperty(object: ESTree.ObjectExpression, name: string): ObjectMember | undefined {
   for (const property of object.properties) {
     if (property.type === "Property" && propertyName(property) === name) return property;
   }
