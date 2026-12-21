@@ -15,11 +15,11 @@ Select each package only where it fills a real gap. A Shopify theme or storefron
 
 ## Skills
 
-Copy complete directories from `skills/` into the project-local skill folder once. Default to communication, economy, align, build, code-review, git and retrospect. Leave the installer and background automation out unless requested. For a subset, point links to omitted skills at the same GitHub revision.
+Copy complete directories from `skills/` into the project-local skill folder once. Default to communication, align, build, code-review, git and retrospect. Leave the installer and background automation out unless requested. For a subset, point links to omitted skills at the same GitHub revision.
 
 For Shopify apps or standalone Admin-style tools, [stage and verify Shopify skills](references/shopify.md) before replacing any working copy.
 
-Merge only installed routes from Harness's `AGENTS.md` into the host instructions. Preserve local edits and avoid duplicate routes or blocks. Copy each installed always-on file verbatim between its markers, `communication/core.md` between `<!-- harness:communication:start -->` and `<!-- harness:communication:end -->`, and `economy/core.md` between the equivalent economy markers. With conformance-core, point `instruction-blocks` at each installed file.
+Merge only installed routes from Harness's `AGENTS.md` into the host instructions. Preserve local edits and avoid duplicate routes or blocks. If installing communication, copy `communication/core.md` verbatim between `<!-- harness:communication:start -->` and `<!-- harness:communication:end -->`. With conformance-core, point `instruction-blocks` at that installed file.
 
 ## Packages
 
