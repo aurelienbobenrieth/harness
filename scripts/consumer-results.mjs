@@ -2,12 +2,8 @@ import assert from "node:assert/strict";
 import { readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 
-/**
- * Arguments for auditing a fresh consumer graph. Each ignored advisory has no patched release and
- * matches `auditConfig.ignoreGhsas` in pnpm-workspace.yaml; remove it once upstream ships a fix.
- * - GHSA-fc5q-39xc-vjpf: picomatch <=4.0.7 ReDoS on single-branch repeated extglobs (#105).
- */
-export const consumerAuditArgs = ["audit", "--audit-level=low", "--ignore", "GHSA-fc5q-39xc-vjpf"];
+/** Audit all dependency classes in each fresh consumer. */
+export const consumerAuditArgs = ["audit", "--audit-level=low"];
 
 /**
  * Reads a consumer's Vitest JSON report with the consumer root and every test file name resolved to
