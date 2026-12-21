@@ -104,6 +104,7 @@ Load the matching skill before acting.
 README, ADR/PDR, PR text, reference doc             → communication
 delegation, parallel or long-running work           → economy
 open requirements, domain terms, fact ownership     → align
+original ideas, naming, creative alternatives       → totb
 feature, fix, refactor, test design or suite audit  → build
 commit, history, push or PR                         → git
 review a change                                     → code-review
