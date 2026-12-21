@@ -2,6 +2,7 @@ import {
   binding,
   isFunctionNode,
   memberPropertyName,
+  type ObjectMember,
   parentOf,
   propertyKeyName,
   stringLiteralValue,
@@ -10,7 +11,7 @@ import {
 import type { Context, ESTree } from "@oxlint/plugins";
 import { effectImportedName, importedName, isSystemResult } from "./binding-support.js";
 
-export function findProperty(node: ESTree.Node, name: string): ESTree.ObjectProperty | undefined {
+export function findProperty(node: ESTree.Node, name: string): ObjectMember | undefined {
   if (node.type !== "ObjectExpression") return undefined;
   for (const property of node.properties) {
     if (property.type === "Property" && propertyKeyName(property) === name) return property;

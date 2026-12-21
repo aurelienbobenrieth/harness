@@ -1,4 +1,4 @@
-import { binding, type FunctionNode } from "@aurelienbbn/oxlint-kit/ast";
+import { binding, type FunctionNode, type ObjectMember } from "@aurelienbbn/oxlint-kit/ast";
 import type { Context, ESTree } from "@oxlint/plugins";
 import { isModuleNamespace } from "./binding-support.js";
 
@@ -51,7 +51,7 @@ export function booleanOption(options: Readonly<Record<string, unknown>>, name: 
   return typeof value === "boolean" ? value : fallback;
 }
 
-export function propertyNamed(node: ESTree.Node | undefined, name: string): ESTree.ObjectProperty | undefined {
+export function propertyNamed(node: ESTree.Node | undefined, name: string): ObjectMember | undefined {
   if (node?.type !== "ObjectExpression") return undefined;
   for (const property of node.properties) {
     if (property.type !== "Property" || property.computed) continue;

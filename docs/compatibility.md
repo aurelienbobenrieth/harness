@@ -21,7 +21,7 @@ Source of truth: [policy/compatibility.json](../policy/compatibility.json). ESM 
 | vite-plus       | `^0.3.2 \|\| ^1.4.0`                                      | 1.5.1      | 1.7.0     |
 | Vitest          | `>=4.1.11 <6.0.0`                                         | 5.1.0      | 5.1.0     |
 
-Both pin TypeScript 7.0.2 · Vite 8.3.8 · `@types/node` 22.20.5 · Lit 3.3.3 · XState 5.33.4 · jsdom 31.0.1.
+Both pin TypeScript 7.0.2 · Vite 8.3.8 · `@types/node` 22.20.8 · Lit 3.3.3 · XState 5.33.4 · jsdom 31.0.1.
 
 - **`baseline`**: the development toolchain on Vite Plus 1.5.1 and Vitest 5.1.0.
 - **`current`**: reviewed versions in the supported families, **never a floating dist-tag**. Runs conformance adapters on Vitest 5.

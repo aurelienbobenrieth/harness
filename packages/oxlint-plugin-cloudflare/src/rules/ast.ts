@@ -2,6 +2,7 @@ import {
   binding,
   importedNameFrom,
   memberPropertyName,
+  type ObjectMember,
   parentOf,
   propertyKeyName,
   unwrapExpression,
@@ -48,7 +49,7 @@ function isWorkerFetch(value: ESTree.Node): boolean {
   return !(second.type === "Identifier" && /^_?(server|info|connInfo)$/u.test(second.name));
 }
 
-function handlerProperty(node: ESTree.ObjectExpression, name: string): ESTree.ObjectProperty | undefined {
+function handlerProperty(node: ESTree.ObjectExpression, name: string): ObjectMember | undefined {
   for (const property of node.properties)
     if (property.type === "Property" && propertyKeyName(property) === name) return property;
   return undefined;
