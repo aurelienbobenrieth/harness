@@ -46,7 +46,7 @@
     "test:format": "node --test scripts/format.test.mjs"
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "0.18.5",
+    "@arethetypeswrong/cli": "0.18.6",
     "@aurelienbbn/agentlint": "0.3.0",
     "@aurelienbbn/conformance-core": "workspace:*",
     "@changesets/changelog-github": "1.0.1",
