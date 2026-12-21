@@ -23,7 +23,7 @@ Source of truth: [policy/compatibility.json](../policy/compatibility.json). ESM 
 
 Both pin TypeScript 7.0.2 · Vite 8.3.8 · `@types/node` 22.20.8 · Lit 3.3.3 · XState 5.33.4 · jsdom 31.0.1.
 
-- **`baseline`**: the development toolchain on Vite Plus 1.5.1 and Vitest 5.1.0.
+- **`baseline`**: keep Vite Plus 1.5.1 and Vitest 5.1.0 to exercise the older toolchain alongside Vite Plus 1.7.0 in `current`. When upgrading, take the core pin and workspace `vite` override from the baseline Vite Plus package's `dependencies.vite`. Vite Plus 1.7.0 uses core 8.3.8000.
 - **`current`**: reviewed versions in the supported families, **never a floating dist-tag**. Runs conformance adapters on Vitest 5.
 - New Node majors and unlisted pre-1.0 families need review before a range changes.
 
@@ -108,7 +108,7 @@ Historical minimum-version runs (22.18.0, 24.11.0) used official portable Node a
 | js-yaml                 | [resource exhaustion](https://github.com/advisories/GHSA-5p4m-2wfm-xmqj) | 3.15.2 / 4.3.2 (transitive)                |
 | fast-uri                | [normalization](https://github.com/advisories/GHSA-f65p-4m7j-42xc)       | 3.1.7 (transitive)                         |
 
-One advisory ignored, time-boxed until upstream ships a fix: [GHSA-fc5q-39xc-vjpf](https://github.com/advisories/GHSA-fc5q-39xc-vjpf), picomatch <=4.0.7 ReDoS, no patched release; exploiting it needs attacker-controlled glob patterns. It is listed in `pnpm-workspace.yaml` `auditConfig.ignoreGhsas` and in the consumer audit, and tracked in [#105](https://github.com/aurelienbobenrieth/harness/issues/105). The baseline now uses Vite Plus 1.5.1 / Vitest 5.1.0; scoped Vite peer overrides pin 8.3.8. `pnpm security:check` needs registry access, so it stays out of the deterministic local check. An empty report means no known findings today, not no vulnerabilities.
+The workspace and fresh consumers audit all dependency classes without advisory exceptions. `pnpm security:check` needs registry access, so it runs separately from `pnpm check`. A clean report covers known advisories at the time of the audit.
 
 **2026-09-21 `pnpm test:package`:** packs only `packages/*` (private root excluded). ✅ fresh install · dependency audit · strict TypeScript · 17 runtime exports · both lint runners · 20 tests. 4 explicit skips a minimal consumer can't or doesn't configure: dead exports, duplication budget, CSS build probe, TypeScript strictness. Agentlint archive and harness share `effect` and both Node platform packages at `4.0.0-rc.115`. No `skipLibCheck`, no declaration exemption.
 

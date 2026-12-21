@@ -5,6 +5,7 @@ import { access, copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } fr
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
+import { parse } from "yaml";
 import { consumerAuditArgs, readConsumerReport, validateConsumerResults } from "./consumer-results.mjs";
 
 const execute = promisify(execFile);
@@ -12,6 +13,17 @@ const root = path.resolve(import.meta.dirname, "..");
 const compatibility = JSON.parse(await readFile(path.join(root, "policy/compatibility.json"), "utf8"));
 const packageManager = process.env.npm_execpath;
 assert.ok(packageManager, "Run with pnpm test:package");
+const workspace = parse(await readFile(path.join(root, "pnpm-workspace.yaml"), "utf8"));
+const rootManifest = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
+const vitePlus = JSON.parse(await readFile(path.join(root, "node_modules/vite-plus/package.json"), "utf8"));
+const viteAlias = vitePlus.dependencies.vite;
+assert.equal(vitePlus.version, compatibility.profiles.baseline["vite-plus"], "Install the baseline Vite Plus");
+assert.equal(workspace.overrides.vite, viteAlias, "Match the workspace Vite alias to the baseline Vite Plus");
+assert.equal(
+  viteAlias,
+  `npm:@voidzero-dev/vite-plus-core@${rootManifest.devDependencies["@voidzero-dev/vite-plus-core"]}`,
+  "Pin the core version required by the baseline Vite Plus",
+);
 const temporary = await mkdtemp(path.join(tmpdir(), "harness-packed-consumer-"));
 const archives = path.join(temporary, "archives");
 const consumer = path.join(temporary, "consumer");
@@ -86,10 +98,7 @@ try {
     path.join(consumer, "package.json"),
     JSON.stringify({ private: true, type: "module", dependencies }, null, 2),
   );
-  await writeFile(
-    path.join(consumer, "pnpm-workspace.yaml"),
-    `overrides:\n  vite: "npm:@voidzero-dev/vite-plus-core@${compatibility.profiles.baseline["vite-plus"]}"\n`,
-  );
+  await writeFile(path.join(consumer, "pnpm-workspace.yaml"), `overrides:\n  vite: "${viteAlias}"\n`);
   await writeFile(
     path.join(consumer, ".npmrc"),
     "strict-peer-dependencies=true\nengine-strict=true\nauto-install-peers=false\n",
