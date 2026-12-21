@@ -24,6 +24,7 @@ Discovery never authorizes an action: commits, pushes, and publishing still need
 | [communication](../skills/communication/SKILL.md)     | README, ADR/PDR, PR text, reference doc            |
 | [economy](../skills/economy/SKILL.md)                 | delegation, parallel or long-running work          |
 | [align](../skills/align/SKILL.md)                     | open requirements, domain terms, fact ownership    |
+| [totb](../skills/totb/SKILL.md) _Experimental_        | original ideas, naming, creative alternatives      |
 | [build](../skills/build/SKILL.md)                     | feature, fix, refactor, test design or suite audit |
 | [git](../skills/git/SKILL.md)                         | commit, history, push or PR                        |
 | [code-review](../skills/code-review/SKILL.md)         | review a change                                    |
